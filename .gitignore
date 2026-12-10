@@ -1,0 +1,16 @@
+.venv/
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+.runtime/
+models/
+logs/*
+output/*
+evaluation/results/*
+data/audio/*.wav
+data/audio/*.m4a
+deploy/aws/.terraform/
+*.tfstate*
+*.tfvars
+deploy/runtime-manifest.json

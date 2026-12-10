@@ -1,0 +1,16 @@
+[Unit]
+Description=Coco benchmark with bounded application resources
+After=network.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/Projects/Coco
+ExecStart=%h/Projects/Coco/.venv/bin/python -m benchmark.run_matrix --repeats 3
+MemoryMax=6G
+MemorySwapMax=0
+CPUQuota=400%
+TasksMax=128
+TimeoutStartSec=infinity
+
+[Install]
+WantedBy=default.target

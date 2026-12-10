@@ -1,0 +1,6 @@
+langgraph>=1.0,<2
+openai>=2.0,<3
+pydantic>=2.10,<3
+jsonschema>=4.23,<5
+python-dotenv>=1.0,<2
+psutil>=6,<8

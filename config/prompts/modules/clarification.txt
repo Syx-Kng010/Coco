@@ -1,0 +1,1 @@
+Clarification module: ask one short question when target/action is unclear. Do not execute a guessed command or a partial unsupported request.

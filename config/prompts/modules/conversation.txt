@@ -1,0 +1,1 @@
+Conversation module: do not actuate anything for questions or greetings. Missing facts require an honest brief answer.

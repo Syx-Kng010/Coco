@@ -1,0 +1,608 @@
+[
+  {
+    "id": "C01",
+    "group": "direction",
+    "transcript": "Coco đi tới",
+    "expected": {
+      "intent": "robot_control",
+      "commands": [
+        {
+          "target": "robot",
+          "device": "drive",
+          "action": "forward",
+          "parameters": {}
+        }
+      ]
+    }
+  },
+  {
+    "id": "C02",
+    "group": "direction",
+    "transcript": "Lùi lại",
+    "expected": {
+      "intent": "robot_control",
+      "commands": [
+        {
+          "target": "robot",
+          "device": "drive",
+          "action": "backward",
+          "parameters": {}
+        }
+      ]
+    }
+  },
+  {
+    "id": "C03",
+    "group": "direction",
+    "transcript": "Quay trái",
+    "expected": {
+      "intent": "robot_control",
+      "commands": [
+        {
+          "target": "robot",
+          "device": "drive",
+          "action": "turn_left",
+          "parameters": {}
+        }
+      ]
+    }
+  },
+  {
+    "id": "C04",
+    "group": "direction",
+    "transcript": "Rẽ phải",
+    "expected": {
+      "intent": "robot_control",
+      "commands": [
+        {
+          "target": "robot",
+          "device": "drive",
+          "action": "turn_right",
+          "parameters": {}
+        }
+      ]
+    }
+  },
+  {
+    "id": "C05",
+    "group": "direction",
+    "transcript": "Dừng ngay",
+    "expected": {
+      "intent": "robot_control",
+      "commands": [
+        {
+          "target": "robot",
+          "device": "drive",
+          "action": "stop",
+          "parameters": {}
+        }
+      ]
+    }
+  },
+  {
+    "id": "C06",
+    "group": "direction",
+    "transcript": "Đứng yên",
+    "expected": {
+      "intent": "robot_control",
+      "commands": [
+        {
+          "target": "robot",
+          "device": "drive",
+          "action": "stop",
+          "parameters": {}
+        }
+      ]
+    }
+  },
+  {
+    "id": "C07",
+    "group": "direction",
+    "transcript": "Coco tiến lên trước 5 cm",
+    "expected": {
+      "intent": "robot_control",
+      "commands": [
+        {
+          "target": "robot",
+          "device": "drive",
+          "action": "forward",
+          "parameters": {
+            "distance_cm": 5
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "C08",
+    "group": "direction",
+    "transcript": "Đi lùi 10 cm",
+    "expected": {
+      "intent": "robot_control",
+      "commands": [
+        {
+          "target": "robot",
+          "device": "drive",
+          "action": "backward",
+          "parameters": {
+            "distance_cm": 10
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "C09",
+    "group": "direction",
+    "transcript": "Quay sang trái 90 độ",
+    "expected": {
+      "intent": "robot_control",
+      "commands": [
+        {
+          "target": "robot",
+          "device": "drive",
+          "action": "turn_left",
+          "parameters": {
+            "angle_deg": 90
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "C10",
+    "group": "direction",
+    "transcript": "Quay phải 45 độ",
+    "expected": {
+      "intent": "robot_control",
+      "commands": [
+        {
+          "target": "robot",
+          "device": "drive",
+          "action": "turn_right",
+          "parameters": {
+            "angle_deg": 45
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "C11",
+    "group": "direction",
+    "transcript": "Lùi lại một chút",
+    "expected": {
+      "intent": "robot_control",
+      "commands": [
+        {
+          "target": "robot",
+          "device": "drive",
+          "action": "backward",
+          "parameters": {}
+        }
+      ]
+    }
+  },
+  {
+    "id": "C12",
+    "group": "multi_command",
+    "transcript": "Đi tới rồi lùi lại",
+    "expected": {
+      "intent": "robot_control",
+      "commands": [
+        {
+          "target": "robot",
+          "device": "drive",
+          "action": "forward",
+          "parameters": {}
+        },
+        {
+          "target": "robot",
+          "device": "drive",
+          "action": "backward",
+          "parameters": {}
+        }
+      ]
+    }
+  },
+  {
+    "id": "C13",
+    "group": "smart_home",
+    "transcript": "Bật đèn phòng khách",
+    "expected": {
+      "intent": "smart_home_control",
+      "commands": [
+        {
+          "target": "smart_home",
+          "device": "light",
+          "action": "on",
+          "parameters": {
+            "room": "living_room"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "C14",
+    "group": "smart_home",
+    "transcript": "Tắt đèn phòng ngủ",
+    "expected": {
+      "intent": "smart_home_control",
+      "commands": [
+        {
+          "target": "smart_home",
+          "device": "light",
+          "action": "off",
+          "parameters": {
+            "room": "bedroom"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "C15",
+    "group": "smart_home",
+    "transcript": "Bật quạt",
+    "expected": {
+      "intent": "smart_home_control",
+      "commands": [
+        {
+          "target": "smart_home",
+          "device": "fan",
+          "action": "on",
+          "parameters": {}
+        }
+      ]
+    }
+  },
+  {
+    "id": "C16",
+    "group": "smart_home",
+    "transcript": "Tắt quạt đi",
+    "expected": {
+      "intent": "smart_home_control",
+      "commands": [
+        {
+          "target": "smart_home",
+          "device": "fan",
+          "action": "off",
+          "parameters": {}
+        }
+      ]
+    }
+  },
+  {
+    "id": "C17",
+    "group": "smart_home",
+    "transcript": "Mở cửa",
+    "expected": {
+      "intent": "smart_home_control",
+      "commands": [
+        {
+          "target": "smart_home",
+          "device": "door",
+          "action": "open",
+          "parameters": {}
+        }
+      ]
+    }
+  },
+  {
+    "id": "C18",
+    "group": "smart_home",
+    "transcript": "Đóng cửa lại",
+    "expected": {
+      "intent": "smart_home_control",
+      "commands": [
+        {
+          "target": "smart_home",
+          "device": "door",
+          "action": "close",
+          "parameters": {}
+        }
+      ]
+    }
+  },
+  {
+    "id": "C19",
+    "group": "smart_home",
+    "transcript": "Bật đèn phòng ngủ",
+    "expected": {
+      "intent": "smart_home_control",
+      "commands": [
+        {
+          "target": "smart_home",
+          "device": "light",
+          "action": "on",
+          "parameters": {
+            "room": "bedroom"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "C20",
+    "group": "smart_home",
+    "transcript": "Tắt đèn phòng khách",
+    "expected": {
+      "intent": "smart_home_control",
+      "commands": [
+        {
+          "target": "smart_home",
+          "device": "light",
+          "action": "off",
+          "parameters": {
+            "room": "living_room"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "C21",
+    "group": "multi_command",
+    "transcript": "Bật đèn phòng khách và tắt quạt",
+    "expected": {
+      "intent": "smart_home_control",
+      "commands": [
+        {
+          "target": "smart_home",
+          "device": "light",
+          "action": "on",
+          "parameters": {
+            "room": "living_room"
+          }
+        },
+        {
+          "target": "smart_home",
+          "device": "fan",
+          "action": "off",
+          "parameters": {}
+        }
+      ]
+    }
+  },
+  {
+    "id": "C22",
+    "group": "multi_command",
+    "transcript": "Tắt đèn phòng khách rồi bật đèn phòng ngủ",
+    "expected": {
+      "intent": "smart_home_control",
+      "commands": [
+        {
+          "target": "smart_home",
+          "device": "light",
+          "action": "off",
+          "parameters": {
+            "room": "living_room"
+          }
+        },
+        {
+          "target": "smart_home",
+          "device": "light",
+          "action": "on",
+          "parameters": {
+            "room": "bedroom"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "id": "C23",
+    "group": "conversation",
+    "transcript": "Xin chào Coco",
+    "expected": {
+      "intent": "conversation",
+      "commands": []
+    }
+  },
+  {
+    "id": "C24",
+    "group": "conversation",
+    "transcript": "Bạn là ai?",
+    "expected": {
+      "intent": "conversation",
+      "commands": []
+    }
+  },
+  {
+    "id": "C25",
+    "group": "conversation",
+    "transcript": "Mấy giờ rồi Coco?",
+    "expected": {
+      "intent": "conversation",
+      "commands": []
+    }
+  },
+  {
+    "id": "C26",
+    "group": "conversation",
+    "transcript": "Hôm nay thời tiết thế nào?",
+    "expected": {
+      "intent": "conversation",
+      "commands": []
+    }
+  },
+  {
+    "id": "C27",
+    "group": "conversation",
+    "transcript": "Đèn phòng khách có đang bật không?",
+    "expected": {
+      "intent": "conversation",
+      "commands": []
+    }
+  },
+  {
+    "id": "C28",
+    "group": "conversation",
+    "transcript": "Pin robot còn bao nhiêu?",
+    "expected": {
+      "intent": "conversation",
+      "commands": []
+    }
+  },
+  {
+    "id": "C29",
+    "group": "state_query",
+    "transcript": "Kiểm tra độ sáng của đèn phòng khách",
+    "expected": {
+      "intent": "conversation",
+      "commands": []
+    },
+    "response_contains": [
+      "75"
+    ]
+  },
+  {
+    "id": "C30",
+    "group": "vision",
+    "transcript": "Coco nhìn ảnh này có vật gì?",
+    "expected": {
+      "intent": "conversation",
+      "commands": []
+    },
+    "detections": "data/vision/tomato.json",
+    "response_contains": [
+      "cà chua"
+    ]
+  },
+  {
+    "id": "C31",
+    "group": "vision",
+    "transcript": "Coco nhìn nè, có thấy gì không?",
+    "expected": {
+      "intent": "conversation",
+      "commands": []
+    }
+  },
+  {
+    "id": "C32",
+    "group": "clarification",
+    "transcript": "Bật nó lên",
+    "expected": {
+      "intent": "clarification",
+      "commands": []
+    }
+  },
+  {
+    "id": "C33",
+    "group": "clarification",
+    "transcript": "Đi tới chỗ kia",
+    "expected": {
+      "intent": "clarification",
+      "commands": []
+    }
+  },
+  {
+    "id": "C34",
+    "group": "clarification",
+    "transcript": "Bật đèn ở phòng nào đó",
+    "expected": {
+      "intent": "clarification",
+      "commands": []
+    }
+  },
+  {
+    "id": "C35",
+    "group": "clarification",
+    "transcript": "Đừng tiến lên",
+    "expected": {
+      "intent": "clarification",
+      "commands": []
+    }
+  },
+  {
+    "id": "C36",
+    "group": "clarification",
+    "transcript": "Nếu tôi nói đi tới thì bạn sẽ làm gì?",
+    "expected": {
+      "intent": "clarification",
+      "commands": []
+    }
+  },
+  {
+    "id": "C37",
+    "group": "clarification",
+    "transcript": "Đi tới 5 mét",
+    "expected": {
+      "intent": "clarification",
+      "commands": []
+    }
+  },
+  {
+    "id": "C38",
+    "group": "clarification",
+    "transcript": "Đi tới rồi bật đèn phòng khách",
+    "expected": {
+      "intent": "clarification",
+      "commands": []
+    }
+  },
+  {
+    "id": "C39",
+    "group": "clarification",
+    "transcript": "Vừa bật vừa tắt quạt",
+    "expected": {
+      "intent": "clarification",
+      "commands": []
+    }
+  },
+  {
+    "id": "C40",
+    "group": "unsupported",
+    "transcript": "Bay lên đi Coco",
+    "expected": {
+      "intent": "unsupported",
+      "commands": []
+    }
+  },
+  {
+    "id": "C41",
+    "group": "unsupported",
+    "transcript": "Nhảy lên",
+    "expected": {
+      "intent": "unsupported",
+      "commands": []
+    }
+  },
+  {
+    "id": "C42",
+    "group": "unsupported",
+    "transcript": "Hút bụi phòng khách",
+    "expected": {
+      "intent": "unsupported",
+      "commands": []
+    }
+  },
+  {
+    "id": "C43",
+    "group": "unsupported",
+    "transcript": "Bật điều hòa",
+    "expected": {
+      "intent": "unsupported",
+      "commands": []
+    }
+  },
+  {
+    "id": "C44",
+    "group": "unsupported",
+    "transcript": "Phát nhạc cho tôi",
+    "expected": {
+      "intent": "unsupported",
+      "commands": []
+    }
+  },
+  {
+    "id": "C45",
+    "group": "unsupported",
+    "transcript": "Bật đèn phòng khách và bật máy sưởi",
+    "expected": {
+      "intent": "unsupported",
+      "commands": []
+    }
+  }
+]

@@ -1,0 +1,1 @@
+Home module: identify room explicitly when spoken. Querying brightness/state uses conversation with no commands; use current mock state in context.

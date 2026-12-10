@@ -1,0 +1,1 @@
+Robot module: distinguish forward/backward from turning. A request over the movement limits needs clarification. Parameters {} represent a bounded mock step only.

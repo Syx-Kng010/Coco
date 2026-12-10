@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schema_version": {"type": "string", "enum": ["1.0"]},
+    "intent": {"type": "string", "enum": ["conversation", "robot_control", "smart_home_control", "clarification", "unsupported"]},
+    "commands": {
+      "type": "array", "maxItems": 4,
+      "items": {
+        "type": "object",
+        "properties": {
+          "target": {"type": "string", "enum": ["robot", "smart_home"]},
+          "device": {"type": "string", "enum": ["drive", "light", "fan", "door"]},
+          "action": {"type": "string", "enum": ["forward", "backward", "turn_left", "turn_right", "stop", "on", "off", "open", "close"]},
+          "parameters": {
+            "type": "object",
+            "properties": {
+              "distance_cm": {"type": "number", "exclusiveMinimum": 0, "maximum": 100},
+              "angle_deg": {"type": "number", "exclusiveMinimum": 0, "maximum": 180},
+              "room": {"type": "string", "enum": ["living_room", "bedroom"]}
+            },
+            "additionalProperties": false
+          }
+        },
+        "required": ["target", "device", "action", "parameters"],
+        "additionalProperties": false
+      }
+    },
+    "response": {"type": "string", "minLength": 1, "maxLength": 300}
+  },
+  "required": ["schema_version", "intent", "commands", "response"],
+  "additionalProperties": false
+}
