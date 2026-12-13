@@ -1,0 +1,19 @@
+{
+  "model": "qwen3-1.7b",
+  "prompt": "vietnamese",
+  "runtime_prompt": "config/prompts/fallback.txt",
+  "role": "conversation fallback only; actuator commands use audited deterministic router",
+  "stt": "Whisper large-v3-turbo CTranslate2 CPU int8, beam 5, Coco hotwords, N-best word LM rescoring",
+  "stt_basis": "reports/khang1prompt-final-20261212.md",
+  "stt_selection_status": "Selected after completed 15 clips x 3 repeats and full large-v3 comparison; no 99-100% claim.",
+  "stt_decoder": {"path": "config/stt/command-lm.json", "weight": 0.4, "training": "1231 independent grammar sentences; acoustic weights unchanged"},
+  "stt_threads": {"default": 4, "unrestricted_wsl": 8},
+  "tts": "Piper vi_VN-vais1000-medium",
+  "tts_style": {"name":"cartoon","implementation":"Pinned Vietnamese Piper voice + local FFmpeg rubberband pitch/formant 1.28, tempo 1.04; not a cloned or child-trained voice"},
+  "conversation_memory": {"backend":"SQLite","path":"data/memory/coco.sqlite3","retained_turns":200,"prompt_turns_max":4,"prompt_char_budget":1200,"shared_robot":true},
+  "workflow_e2e_basis": "reports/workflow-e2e-20261212.md",
+  "workflow_e2e": {"independent_audio_cases": 15, "repeats": 3, "final_output_pass": "13/15; includes correct clarification/unsupported under existing schema", "remaining_audio_failures": [4, 8], "stt_wer_unchanged": true},
+  "simulation_runtime": {"service": "coco-simulation-e2e.service", "url": "http://localhost:7860", "stt_threads": 8, "resource_profile": "unrestricted WSL; default phone profile remains 4 threads", "p50_ms": 3841.39779599991, "p95_ms": 5142.05571800048, "measurement": "HTTP audio upload to generated WAV available; excludes recording, browser VAD and playback"},
+  "basis": "reports/khang-workflow-20261212.md",
+  "previous_decision": "Qwen2.5 3B selected in first baseline; superseded for the new command routing architecture."
+}

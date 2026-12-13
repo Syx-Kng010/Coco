@@ -6,8 +6,10 @@ import sys
 from time import perf_counter
 
 from ai.llama_client import LlamaClient
+from ai.conversation_memory import ConversationMemory
+from ai.whisper_engine import stt_runtime
 from benchmark.performance import ResourceSampler
-from config.settings import Settings
+from config.settings import Settings, project_path
 from workflow.graph import build_graph
 
 
@@ -26,7 +28,8 @@ def main():
         parser.error("--play requires --tts")
     settings = Settings.from_env()
     client = LlamaClient(settings)
-    graph = build_graph(client, settings)
+    memory = ConversationMemory(':memory:' if settings.memory_path == ':memory:' else project_path(settings.memory_path))
+    graph = build_graph(client, settings, memory=memory)
     state = {"audio_path": args.audio, "transcript": args.text or "",
              "detections_path": args.detections, "tts_output": args.tts}
     start = perf_counter()
@@ -35,8 +38,11 @@ def main():
             result = graph.invoke(state)
     finally:
         client.close()
+        memory.close()
     result["timings_ms"]["end_to_end"] = (perf_counter() - start) * 1000
     result["resources"] = resources.report()
+    if args.audio:
+        result['stt_config']=stt_runtime(settings)
     print(json.dumps(result["final_output"], ensure_ascii=False))
     if args.report:
         path = Path(args.report)

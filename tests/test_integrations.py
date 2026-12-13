@@ -9,6 +9,7 @@ from ai.llama_client import InferenceError, LlamaClient
 from ai.whisper_engine import transcribe
 from config.settings import ROOT, Settings
 from evaluation.evaluator import evaluate
+from core.validator import load_schema
 from evaluation.metrics import percentile, word_error_rate
 from tests.test_safety import output
 from tests.test_workflow import FakeClient
@@ -66,7 +67,7 @@ def test_whisper_reads_text_file_instead_of_stdout(tmp_path, monkeypatch):
         assert "-ng" in command
         Path(command[command.index("-of") + 1] + ".txt").write_text("  Lùi lại.\n", encoding="utf-8")
     monkeypatch.setattr("ai.whisper_engine.subprocess.run", run)
-    assert transcribe(str(audio), Settings(whisper_bin=str(binary), whisper_model=str(model))) == "Lùi lại."
+    assert transcribe(str(audio), Settings(stt_backend="whisper.cpp", whisper_bin=str(binary), whisper_model=str(model))) == "Lùi lại."
 
 
 def test_benchmark_records_failures_in_accuracy_and_latency(tmp_path):
@@ -91,3 +92,35 @@ def test_metrics_for_vietnamese_and_tail_latency():
     assert word_error_rate("Lùi lại!", "lùi lại") == 0
     assert word_error_rate("lùi lại", "quay trái") == 1
     assert percentile([1, 2, 3, 100], .95) == pytest.approx(85.45)
+
+
+def test_workflow_business_failure_preserves_json_and_schema_metrics(tmp_path):
+    case = json.loads((ROOT / "evaluation/test_cases.json").read_text())[0]
+    cases = tmp_path / "cases.json"
+    cases.write_text(json.dumps([case]))
+    greeting = {"schema_version": "1.0", "intent": "conversation", "commands": [], "response": "Chào."}
+    invalid_business = {"schema_version": "1.0", "intent": "robot_control", "commands": [], "response": "Đi tới."}
+    directory, summary = evaluate(Settings(), cases_path=cases, repeats=1, output_dir=tmp_path / "results",
+                                  workflow=True, client=FakeClient(greeting, invalid_business))
+    assert summary["json_validity"] == summary["schema_validity"] == 1
+    assert summary["business_validity"] == summary["task_accuracy"] == 0
+    assert summary["errors"] == 1
+    row = json.loads((directory / "requests.jsonl").read_text())
+    assert row["actual_output"] == invalid_business
+    assert row["execution_results"] == []
+
+
+def test_runtime_fallback_grammar_forbids_actuator_commands():
+    requests = []
+    def respond(request):
+        requests.append(json.loads(request.content))
+        return httpx.Response(200, json={'id':'x','object':'chat.completion','created':0,'model':'x',
+            'choices':[{'index':0,'finish_reason':'stop','message':{'role':'assistant',
+            'content':json.dumps({'schema_version':'1.0','intent':'conversation','commands':[],'response':'Cảm ơn bạn.'})}}]})
+    with httpx.Client(transport=httpx.MockTransport(respond)) as http:
+        LlamaClient(Settings(fast_router=True),http_client=http).generate('Cảm ơn bạn',{})
+    schema = requests[0]['response_format']['json_schema']['schema']
+    assert schema['properties']['commands']['maxItems'] == 0
+    assert 'robot_control' not in schema['properties']['intent']['enum']
+    assert 'Cô cô' not in requests[0]['messages'][1]['content']
+    assert load_schema()['properties']['commands']['maxItems'] == 4

@@ -1,16 +1,18 @@
 [Unit]
-Description=Coco benchmark with bounded application resources
+Description=Coco local voice and workflow simulator
 After=network.target
 
 [Service]
-Type=oneshot
-WorkingDirectory=%h/Projects/Coco
-ExecStart=%h/Projects/Coco/.venv/bin/python -m benchmark.run_matrix --repeats 3
+Type=simple
+WorkingDirectory=%h/Project/Coco/Coco
+ExecStart=%h/Project/Coco/Coco/.venv/bin/python scripts/phone_profile.py .venv/bin/python scripts/run_simulation.py
 MemoryMax=6G
 MemorySwapMax=0
 CPUQuota=400%
 TasksMax=128
-TimeoutStartSec=infinity
+Restart=on-failure
+RestartSec=3
+TimeoutStopSec=20
 
 [Install]
 WantedBy=default.target

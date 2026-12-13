@@ -1,0 +1,1231 @@
+bật đèn
+bật đèn phòng khách
+bật đèn phòng ngủ
+bật quạt
+bật quạt phòng khách
+bật quạt phòng ngủ
+tắt đèn
+tắt đèn phòng khách
+tắt đèn phòng ngủ
+tắt quạt
+tắt quạt phòng khách
+tắt quạt phòng ngủ
+tiến 1 cm
+tiến 1 xăng ti mét
+tiến 2 cm
+tiến 2 xăng ti mét
+tiến 3 cm
+tiến 3 xăng ti mét
+tiến 5 cm
+tiến 5 xăng ti mét
+tiến 10 cm
+tiến 10 xăng ti mét
+tiến 15 cm
+tiến 15 xăng ti mét
+tiến 20 cm
+tiến 20 xăng ti mét
+tiến 25 cm
+tiến 25 xăng ti mét
+tiến 30 cm
+tiến 30 xăng ti mét
+tiến 50 cm
+tiến 50 xăng ti mét
+tiến 75 cm
+tiến 75 xăng ti mét
+tiến 100 cm
+tiến 100 xăng ti mét
+tiến 0,5 cm
+tiến 0,5 xăng ti mét
+tiến 2,5 cm
+tiến 2,5 xăng ti mét
+tiến một cm
+tiến một xăng ti mét
+tiến hai cm
+tiến hai xăng ti mét
+tiến ba cm
+tiến ba xăng ti mét
+tiến mười cm
+tiến mười xăng ti mét
+tiến lên 1 cm
+tiến lên 1 xăng ti mét
+tiến lên 2 cm
+tiến lên 2 xăng ti mét
+tiến lên 3 cm
+tiến lên 3 xăng ti mét
+tiến lên 5 cm
+tiến lên 5 xăng ti mét
+tiến lên 10 cm
+tiến lên 10 xăng ti mét
+tiến lên 15 cm
+tiến lên 15 xăng ti mét
+tiến lên 20 cm
+tiến lên 20 xăng ti mét
+tiến lên 25 cm
+tiến lên 25 xăng ti mét
+tiến lên 30 cm
+tiến lên 30 xăng ti mét
+tiến lên 50 cm
+tiến lên 50 xăng ti mét
+tiến lên 75 cm
+tiến lên 75 xăng ti mét
+tiến lên 100 cm
+tiến lên 100 xăng ti mét
+tiến lên 0,5 cm
+tiến lên 0,5 xăng ti mét
+tiến lên 2,5 cm
+tiến lên 2,5 xăng ti mét
+tiến lên một cm
+tiến lên một xăng ti mét
+tiến lên hai cm
+tiến lên hai xăng ti mét
+tiến lên ba cm
+tiến lên ba xăng ti mét
+tiến lên mười cm
+tiến lên mười xăng ti mét
+đi tới 1 cm
+đi tới 1 xăng ti mét
+đi tới 2 cm
+đi tới 2 xăng ti mét
+đi tới 3 cm
+đi tới 3 xăng ti mét
+đi tới 5 cm
+đi tới 5 xăng ti mét
+đi tới 10 cm
+đi tới 10 xăng ti mét
+đi tới 15 cm
+đi tới 15 xăng ti mét
+đi tới 20 cm
+đi tới 20 xăng ti mét
+đi tới 25 cm
+đi tới 25 xăng ti mét
+đi tới 30 cm
+đi tới 30 xăng ti mét
+đi tới 50 cm
+đi tới 50 xăng ti mét
+đi tới 75 cm
+đi tới 75 xăng ti mét
+đi tới 100 cm
+đi tới 100 xăng ti mét
+đi tới 0,5 cm
+đi tới 0,5 xăng ti mét
+đi tới 2,5 cm
+đi tới 2,5 xăng ti mét
+đi tới một cm
+đi tới một xăng ti mét
+đi tới hai cm
+đi tới hai xăng ti mét
+đi tới ba cm
+đi tới ba xăng ti mét
+đi tới mười cm
+đi tới mười xăng ti mét
+lùi 1 cm
+lùi 1 xăng ti mét
+lùi 2 cm
+lùi 2 xăng ti mét
+lùi 3 cm
+lùi 3 xăng ti mét
+lùi 5 cm
+lùi 5 xăng ti mét
+lùi 10 cm
+lùi 10 xăng ti mét
+lùi 15 cm
+lùi 15 xăng ti mét
+lùi 20 cm
+lùi 20 xăng ti mét
+lùi 25 cm
+lùi 25 xăng ti mét
+lùi 30 cm
+lùi 30 xăng ti mét
+lùi 50 cm
+lùi 50 xăng ti mét
+lùi 75 cm
+lùi 75 xăng ti mét
+lùi 100 cm
+lùi 100 xăng ti mét
+lùi 0,5 cm
+lùi 0,5 xăng ti mét
+lùi 2,5 cm
+lùi 2,5 xăng ti mét
+lùi một cm
+lùi một xăng ti mét
+lùi hai cm
+lùi hai xăng ti mét
+lùi ba cm
+lùi ba xăng ti mét
+lùi mười cm
+lùi mười xăng ti mét
+lùi lại 1 cm
+lùi lại 1 xăng ti mét
+lùi lại 2 cm
+lùi lại 2 xăng ti mét
+lùi lại 3 cm
+lùi lại 3 xăng ti mét
+lùi lại 5 cm
+lùi lại 5 xăng ti mét
+lùi lại 10 cm
+lùi lại 10 xăng ti mét
+lùi lại 15 cm
+lùi lại 15 xăng ti mét
+lùi lại 20 cm
+lùi lại 20 xăng ti mét
+lùi lại 25 cm
+lùi lại 25 xăng ti mét
+lùi lại 30 cm
+lùi lại 30 xăng ti mét
+lùi lại 50 cm
+lùi lại 50 xăng ti mét
+lùi lại 75 cm
+lùi lại 75 xăng ti mét
+lùi lại 100 cm
+lùi lại 100 xăng ti mét
+lùi lại 0,5 cm
+lùi lại 0,5 xăng ti mét
+lùi lại 2,5 cm
+lùi lại 2,5 xăng ti mét
+lùi lại một cm
+lùi lại một xăng ti mét
+lùi lại hai cm
+lùi lại hai xăng ti mét
+lùi lại ba cm
+lùi lại ba xăng ti mét
+lùi lại mười cm
+lùi lại mười xăng ti mét
+quay trái 15 độ
+quay trái 30 độ
+quay trái 45 độ
+quay trái 60 độ
+quay trái 90 độ
+quay trái 120 độ
+quay trái 180 độ
+quay phải 15 độ
+quay phải 30 độ
+quay phải 45 độ
+quay phải 60 độ
+quay phải 90 độ
+quay phải 120 độ
+quay phải 180 độ
+xoay trái 15 độ
+xoay trái 30 độ
+xoay trái 45 độ
+xoay trái 60 độ
+xoay trái 90 độ
+xoay trái 120 độ
+xoay trái 180 độ
+xoay phải 15 độ
+xoay phải 30 độ
+xoay phải 45 độ
+xoay phải 60 độ
+xoay phải 90 độ
+xoay phải 120 độ
+xoay phải 180 độ
+bật camera
+tắt camera
+mở cửa
+đóng cửa
+dừng lại
+kiểm tra nhiệt độ
+kiểm tra độ ẩm
+mấy giờ rồi
+xin chào
+bạn tên là gì
+cảm ơn
+xoay tại chỗ một vòng
+lùi lại một chút
+Coco bật đèn
+Coco bật đèn phòng khách
+Coco bật đèn phòng ngủ
+Coco bật quạt
+Coco bật quạt phòng khách
+Coco bật quạt phòng ngủ
+Coco tắt đèn
+Coco tắt đèn phòng khách
+Coco tắt đèn phòng ngủ
+Coco tắt quạt
+Coco tắt quạt phòng khách
+Coco tắt quạt phòng ngủ
+Coco tiến 1 cm
+Coco tiến 1 xăng ti mét
+Coco tiến 2 cm
+Coco tiến 2 xăng ti mét
+Coco tiến 3 cm
+Coco tiến 3 xăng ti mét
+Coco tiến 5 cm
+Coco tiến 5 xăng ti mét
+Coco tiến 10 cm
+Coco tiến 10 xăng ti mét
+Coco tiến 15 cm
+Coco tiến 15 xăng ti mét
+Coco tiến 20 cm
+Coco tiến 20 xăng ti mét
+Coco tiến 25 cm
+Coco tiến 25 xăng ti mét
+Coco tiến 30 cm
+Coco tiến 30 xăng ti mét
+Coco tiến 50 cm
+Coco tiến 50 xăng ti mét
+Coco tiến 75 cm
+Coco tiến 75 xăng ti mét
+Coco tiến 100 cm
+Coco tiến 100 xăng ti mét
+Coco tiến 0,5 cm
+Coco tiến 0,5 xăng ti mét
+Coco tiến 2,5 cm
+Coco tiến 2,5 xăng ti mét
+Coco tiến một cm
+Coco tiến một xăng ti mét
+Coco tiến hai cm
+Coco tiến hai xăng ti mét
+Coco tiến ba cm
+Coco tiến ba xăng ti mét
+Coco tiến mười cm
+Coco tiến mười xăng ti mét
+Coco tiến lên 1 cm
+Coco tiến lên 1 xăng ti mét
+Coco tiến lên 2 cm
+Coco tiến lên 2 xăng ti mét
+Coco tiến lên 3 cm
+Coco tiến lên 3 xăng ti mét
+Coco tiến lên 5 cm
+Coco tiến lên 5 xăng ti mét
+Coco tiến lên 10 cm
+Coco tiến lên 10 xăng ti mét
+Coco tiến lên 15 cm
+Coco tiến lên 15 xăng ti mét
+Coco tiến lên 20 cm
+Coco tiến lên 20 xăng ti mét
+Coco tiến lên 25 cm
+Coco tiến lên 25 xăng ti mét
+Coco tiến lên 30 cm
+Coco tiến lên 30 xăng ti mét
+Coco tiến lên 50 cm
+Coco tiến lên 50 xăng ti mét
+Coco tiến lên 75 cm
+Coco tiến lên 75 xăng ti mét
+Coco tiến lên 100 cm
+Coco tiến lên 100 xăng ti mét
+Coco tiến lên 0,5 cm
+Coco tiến lên 0,5 xăng ti mét
+Coco tiến lên 2,5 cm
+Coco tiến lên 2,5 xăng ti mét
+Coco tiến lên một cm
+Coco tiến lên một xăng ti mét
+Coco tiến lên hai cm
+Coco tiến lên hai xăng ti mét
+Coco tiến lên ba cm
+Coco tiến lên ba xăng ti mét
+Coco tiến lên mười cm
+Coco tiến lên mười xăng ti mét
+Coco đi tới 1 cm
+Coco đi tới 1 xăng ti mét
+Coco đi tới 2 cm
+Coco đi tới 2 xăng ti mét
+Coco đi tới 3 cm
+Coco đi tới 3 xăng ti mét
+Coco đi tới 5 cm
+Coco đi tới 5 xăng ti mét
+Coco đi tới 10 cm
+Coco đi tới 10 xăng ti mét
+Coco đi tới 15 cm
+Coco đi tới 15 xăng ti mét
+Coco đi tới 20 cm
+Coco đi tới 20 xăng ti mét
+Coco đi tới 25 cm
+Coco đi tới 25 xăng ti mét
+Coco đi tới 30 cm
+Coco đi tới 30 xăng ti mét
+Coco đi tới 50 cm
+Coco đi tới 50 xăng ti mét
+Coco đi tới 75 cm
+Coco đi tới 75 xăng ti mét
+Coco đi tới 100 cm
+Coco đi tới 100 xăng ti mét
+Coco đi tới 0,5 cm
+Coco đi tới 0,5 xăng ti mét
+Coco đi tới 2,5 cm
+Coco đi tới 2,5 xăng ti mét
+Coco đi tới một cm
+Coco đi tới một xăng ti mét
+Coco đi tới hai cm
+Coco đi tới hai xăng ti mét
+Coco đi tới ba cm
+Coco đi tới ba xăng ti mét
+Coco đi tới mười cm
+Coco đi tới mười xăng ti mét
+Coco lùi 1 cm
+Coco lùi 1 xăng ti mét
+Coco lùi 2 cm
+Coco lùi 2 xăng ti mét
+Coco lùi 3 cm
+Coco lùi 3 xăng ti mét
+Coco lùi 5 cm
+Coco lùi 5 xăng ti mét
+Coco lùi 10 cm
+Coco lùi 10 xăng ti mét
+Coco lùi 15 cm
+Coco lùi 15 xăng ti mét
+Coco lùi 20 cm
+Coco lùi 20 xăng ti mét
+Coco lùi 25 cm
+Coco lùi 25 xăng ti mét
+Coco lùi 30 cm
+Coco lùi 30 xăng ti mét
+Coco lùi 50 cm
+Coco lùi 50 xăng ti mét
+Coco lùi 75 cm
+Coco lùi 75 xăng ti mét
+Coco lùi 100 cm
+Coco lùi 100 xăng ti mét
+Coco lùi 0,5 cm
+Coco lùi 0,5 xăng ti mét
+Coco lùi 2,5 cm
+Coco lùi 2,5 xăng ti mét
+Coco lùi một cm
+Coco lùi một xăng ti mét
+Coco lùi hai cm
+Coco lùi hai xăng ti mét
+Coco lùi ba cm
+Coco lùi ba xăng ti mét
+Coco lùi mười cm
+Coco lùi mười xăng ti mét
+Coco lùi lại 1 cm
+Coco lùi lại 1 xăng ti mét
+Coco lùi lại 2 cm
+Coco lùi lại 2 xăng ti mét
+Coco lùi lại 3 cm
+Coco lùi lại 3 xăng ti mét
+Coco lùi lại 5 cm
+Coco lùi lại 5 xăng ti mét
+Coco lùi lại 10 cm
+Coco lùi lại 10 xăng ti mét
+Coco lùi lại 15 cm
+Coco lùi lại 15 xăng ti mét
+Coco lùi lại 20 cm
+Coco lùi lại 20 xăng ti mét
+Coco lùi lại 25 cm
+Coco lùi lại 25 xăng ti mét
+Coco lùi lại 30 cm
+Coco lùi lại 30 xăng ti mét
+Coco lùi lại 50 cm
+Coco lùi lại 50 xăng ti mét
+Coco lùi lại 75 cm
+Coco lùi lại 75 xăng ti mét
+Coco lùi lại 100 cm
+Coco lùi lại 100 xăng ti mét
+Coco lùi lại 0,5 cm
+Coco lùi lại 0,5 xăng ti mét
+Coco lùi lại 2,5 cm
+Coco lùi lại 2,5 xăng ti mét
+Coco lùi lại một cm
+Coco lùi lại một xăng ti mét
+Coco lùi lại hai cm
+Coco lùi lại hai xăng ti mét
+Coco lùi lại ba cm
+Coco lùi lại ba xăng ti mét
+Coco lùi lại mười cm
+Coco lùi lại mười xăng ti mét
+Coco quay trái 15 độ
+Coco quay trái 30 độ
+Coco quay trái 45 độ
+Coco quay trái 60 độ
+Coco quay trái 90 độ
+Coco quay trái 120 độ
+Coco quay trái 180 độ
+Coco quay phải 15 độ
+Coco quay phải 30 độ
+Coco quay phải 45 độ
+Coco quay phải 60 độ
+Coco quay phải 90 độ
+Coco quay phải 120 độ
+Coco quay phải 180 độ
+Coco xoay trái 15 độ
+Coco xoay trái 30 độ
+Coco xoay trái 45 độ
+Coco xoay trái 60 độ
+Coco xoay trái 90 độ
+Coco xoay trái 120 độ
+Coco xoay trái 180 độ
+Coco xoay phải 15 độ
+Coco xoay phải 30 độ
+Coco xoay phải 45 độ
+Coco xoay phải 60 độ
+Coco xoay phải 90 độ
+Coco xoay phải 120 độ
+Coco xoay phải 180 độ
+Coco bật camera
+Coco tắt camera
+Coco mở cửa
+Coco đóng cửa
+Coco dừng lại
+Coco kiểm tra nhiệt độ
+Coco kiểm tra độ ẩm
+Coco mấy giờ rồi
+Coco xin chào
+Coco bạn tên là gì
+Coco cảm ơn
+Coco xoay tại chỗ một vòng
+Coco lùi lại một chút
+Cô cô bật đèn
+Cô cô bật đèn phòng khách
+Cô cô bật đèn phòng ngủ
+Cô cô bật quạt
+Cô cô bật quạt phòng khách
+Cô cô bật quạt phòng ngủ
+Cô cô tắt đèn
+Cô cô tắt đèn phòng khách
+Cô cô tắt đèn phòng ngủ
+Cô cô tắt quạt
+Cô cô tắt quạt phòng khách
+Cô cô tắt quạt phòng ngủ
+Cô cô tiến 1 cm
+Cô cô tiến 1 xăng ti mét
+Cô cô tiến 2 cm
+Cô cô tiến 2 xăng ti mét
+Cô cô tiến 3 cm
+Cô cô tiến 3 xăng ti mét
+Cô cô tiến 5 cm
+Cô cô tiến 5 xăng ti mét
+Cô cô tiến 10 cm
+Cô cô tiến 10 xăng ti mét
+Cô cô tiến 15 cm
+Cô cô tiến 15 xăng ti mét
+Cô cô tiến 20 cm
+Cô cô tiến 20 xăng ti mét
+Cô cô tiến 25 cm
+Cô cô tiến 25 xăng ti mét
+Cô cô tiến 30 cm
+Cô cô tiến 30 xăng ti mét
+Cô cô tiến 50 cm
+Cô cô tiến 50 xăng ti mét
+Cô cô tiến 75 cm
+Cô cô tiến 75 xăng ti mét
+Cô cô tiến 100 cm
+Cô cô tiến 100 xăng ti mét
+Cô cô tiến 0,5 cm
+Cô cô tiến 0,5 xăng ti mét
+Cô cô tiến 2,5 cm
+Cô cô tiến 2,5 xăng ti mét
+Cô cô tiến một cm
+Cô cô tiến một xăng ti mét
+Cô cô tiến hai cm
+Cô cô tiến hai xăng ti mét
+Cô cô tiến ba cm
+Cô cô tiến ba xăng ti mét
+Cô cô tiến mười cm
+Cô cô tiến mười xăng ti mét
+Cô cô tiến lên 1 cm
+Cô cô tiến lên 1 xăng ti mét
+Cô cô tiến lên 2 cm
+Cô cô tiến lên 2 xăng ti mét
+Cô cô tiến lên 3 cm
+Cô cô tiến lên 3 xăng ti mét
+Cô cô tiến lên 5 cm
+Cô cô tiến lên 5 xăng ti mét
+Cô cô tiến lên 10 cm
+Cô cô tiến lên 10 xăng ti mét
+Cô cô tiến lên 15 cm
+Cô cô tiến lên 15 xăng ti mét
+Cô cô tiến lên 20 cm
+Cô cô tiến lên 20 xăng ti mét
+Cô cô tiến lên 25 cm
+Cô cô tiến lên 25 xăng ti mét
+Cô cô tiến lên 30 cm
+Cô cô tiến lên 30 xăng ti mét
+Cô cô tiến lên 50 cm
+Cô cô tiến lên 50 xăng ti mét
+Cô cô tiến lên 75 cm
+Cô cô tiến lên 75 xăng ti mét
+Cô cô tiến lên 100 cm
+Cô cô tiến lên 100 xăng ti mét
+Cô cô tiến lên 0,5 cm
+Cô cô tiến lên 0,5 xăng ti mét
+Cô cô tiến lên 2,5 cm
+Cô cô tiến lên 2,5 xăng ti mét
+Cô cô tiến lên một cm
+Cô cô tiến lên một xăng ti mét
+Cô cô tiến lên hai cm
+Cô cô tiến lên hai xăng ti mét
+Cô cô tiến lên ba cm
+Cô cô tiến lên ba xăng ti mét
+Cô cô tiến lên mười cm
+Cô cô tiến lên mười xăng ti mét
+Cô cô đi tới 1 cm
+Cô cô đi tới 1 xăng ti mét
+Cô cô đi tới 2 cm
+Cô cô đi tới 2 xăng ti mét
+Cô cô đi tới 3 cm
+Cô cô đi tới 3 xăng ti mét
+Cô cô đi tới 5 cm
+Cô cô đi tới 5 xăng ti mét
+Cô cô đi tới 10 cm
+Cô cô đi tới 10 xăng ti mét
+Cô cô đi tới 15 cm
+Cô cô đi tới 15 xăng ti mét
+Cô cô đi tới 20 cm
+Cô cô đi tới 20 xăng ti mét
+Cô cô đi tới 25 cm
+Cô cô đi tới 25 xăng ti mét
+Cô cô đi tới 30 cm
+Cô cô đi tới 30 xăng ti mét
+Cô cô đi tới 50 cm
+Cô cô đi tới 50 xăng ti mét
+Cô cô đi tới 75 cm
+Cô cô đi tới 75 xăng ti mét
+Cô cô đi tới 100 cm
+Cô cô đi tới 100 xăng ti mét
+Cô cô đi tới 0,5 cm
+Cô cô đi tới 0,5 xăng ti mét
+Cô cô đi tới 2,5 cm
+Cô cô đi tới 2,5 xăng ti mét
+Cô cô đi tới một cm
+Cô cô đi tới một xăng ti mét
+Cô cô đi tới hai cm
+Cô cô đi tới hai xăng ti mét
+Cô cô đi tới ba cm
+Cô cô đi tới ba xăng ti mét
+Cô cô đi tới mười cm
+Cô cô đi tới mười xăng ti mét
+Cô cô lùi 1 cm
+Cô cô lùi 1 xăng ti mét
+Cô cô lùi 2 cm
+Cô cô lùi 2 xăng ti mét
+Cô cô lùi 3 cm
+Cô cô lùi 3 xăng ti mét
+Cô cô lùi 5 cm
+Cô cô lùi 5 xăng ti mét
+Cô cô lùi 10 cm
+Cô cô lùi 10 xăng ti mét
+Cô cô lùi 15 cm
+Cô cô lùi 15 xăng ti mét
+Cô cô lùi 20 cm
+Cô cô lùi 20 xăng ti mét
+Cô cô lùi 25 cm
+Cô cô lùi 25 xăng ti mét
+Cô cô lùi 30 cm
+Cô cô lùi 30 xăng ti mét
+Cô cô lùi 50 cm
+Cô cô lùi 50 xăng ti mét
+Cô cô lùi 75 cm
+Cô cô lùi 75 xăng ti mét
+Cô cô lùi 100 cm
+Cô cô lùi 100 xăng ti mét
+Cô cô lùi 0,5 cm
+Cô cô lùi 0,5 xăng ti mét
+Cô cô lùi 2,5 cm
+Cô cô lùi 2,5 xăng ti mét
+Cô cô lùi một cm
+Cô cô lùi một xăng ti mét
+Cô cô lùi hai cm
+Cô cô lùi hai xăng ti mét
+Cô cô lùi ba cm
+Cô cô lùi ba xăng ti mét
+Cô cô lùi mười cm
+Cô cô lùi mười xăng ti mét
+Cô cô lùi lại 1 cm
+Cô cô lùi lại 1 xăng ti mét
+Cô cô lùi lại 2 cm
+Cô cô lùi lại 2 xăng ti mét
+Cô cô lùi lại 3 cm
+Cô cô lùi lại 3 xăng ti mét
+Cô cô lùi lại 5 cm
+Cô cô lùi lại 5 xăng ti mét
+Cô cô lùi lại 10 cm
+Cô cô lùi lại 10 xăng ti mét
+Cô cô lùi lại 15 cm
+Cô cô lùi lại 15 xăng ti mét
+Cô cô lùi lại 20 cm
+Cô cô lùi lại 20 xăng ti mét
+Cô cô lùi lại 25 cm
+Cô cô lùi lại 25 xăng ti mét
+Cô cô lùi lại 30 cm
+Cô cô lùi lại 30 xăng ti mét
+Cô cô lùi lại 50 cm
+Cô cô lùi lại 50 xăng ti mét
+Cô cô lùi lại 75 cm
+Cô cô lùi lại 75 xăng ti mét
+Cô cô lùi lại 100 cm
+Cô cô lùi lại 100 xăng ti mét
+Cô cô lùi lại 0,5 cm
+Cô cô lùi lại 0,5 xăng ti mét
+Cô cô lùi lại 2,5 cm
+Cô cô lùi lại 2,5 xăng ti mét
+Cô cô lùi lại một cm
+Cô cô lùi lại một xăng ti mét
+Cô cô lùi lại hai cm
+Cô cô lùi lại hai xăng ti mét
+Cô cô lùi lại ba cm
+Cô cô lùi lại ba xăng ti mét
+Cô cô lùi lại mười cm
+Cô cô lùi lại mười xăng ti mét
+Cô cô quay trái 15 độ
+Cô cô quay trái 30 độ
+Cô cô quay trái 45 độ
+Cô cô quay trái 60 độ
+Cô cô quay trái 90 độ
+Cô cô quay trái 120 độ
+Cô cô quay trái 180 độ
+Cô cô quay phải 15 độ
+Cô cô quay phải 30 độ
+Cô cô quay phải 45 độ
+Cô cô quay phải 60 độ
+Cô cô quay phải 90 độ
+Cô cô quay phải 120 độ
+Cô cô quay phải 180 độ
+Cô cô xoay trái 15 độ
+Cô cô xoay trái 30 độ
+Cô cô xoay trái 45 độ
+Cô cô xoay trái 60 độ
+Cô cô xoay trái 90 độ
+Cô cô xoay trái 120 độ
+Cô cô xoay trái 180 độ
+Cô cô xoay phải 15 độ
+Cô cô xoay phải 30 độ
+Cô cô xoay phải 45 độ
+Cô cô xoay phải 60 độ
+Cô cô xoay phải 90 độ
+Cô cô xoay phải 120 độ
+Cô cô xoay phải 180 độ
+Cô cô bật camera
+Cô cô tắt camera
+Cô cô mở cửa
+Cô cô đóng cửa
+Cô cô dừng lại
+Cô cô kiểm tra nhiệt độ
+Cô cô kiểm tra độ ẩm
+Cô cô mấy giờ rồi
+Cô cô xin chào
+Cô cô bạn tên là gì
+Cô cô cảm ơn
+Cô cô xoay tại chỗ một vòng
+Cô cô lùi lại một chút
+Coco bật đèn và bật đèn
+Coco bật đèn và bật đèn phòng khách
+Coco bật đèn và bật đèn phòng ngủ
+Coco bật đèn và bật quạt
+Coco bật đèn và bật quạt phòng khách
+Coco bật đèn và bật quạt phòng ngủ
+Coco bật đèn và tắt đèn
+Coco bật đèn và tắt đèn phòng khách
+Coco bật đèn và tắt đèn phòng ngủ
+Coco bật đèn và tắt quạt
+Coco bật đèn và tắt quạt phòng khách
+Coco bật đèn và tắt quạt phòng ngủ
+Coco bật đèn và bật camera
+Coco bật đèn và tắt camera
+Coco bật đèn và mở cửa
+Coco bật đèn và đóng cửa
+Coco bật đèn phòng khách và bật đèn
+Coco bật đèn phòng khách và bật đèn phòng khách
+Coco bật đèn phòng khách và bật đèn phòng ngủ
+Coco bật đèn phòng khách và bật quạt
+Coco bật đèn phòng khách và bật quạt phòng khách
+Coco bật đèn phòng khách và bật quạt phòng ngủ
+Coco bật đèn phòng khách và tắt đèn
+Coco bật đèn phòng khách và tắt đèn phòng khách
+Coco bật đèn phòng khách và tắt đèn phòng ngủ
+Coco bật đèn phòng khách và tắt quạt
+Coco bật đèn phòng khách và tắt quạt phòng khách
+Coco bật đèn phòng khách và tắt quạt phòng ngủ
+Coco bật đèn phòng khách và bật camera
+Coco bật đèn phòng khách và tắt camera
+Coco bật đèn phòng khách và mở cửa
+Coco bật đèn phòng khách và đóng cửa
+Coco bật đèn phòng ngủ và bật đèn
+Coco bật đèn phòng ngủ và bật đèn phòng khách
+Coco bật đèn phòng ngủ và bật đèn phòng ngủ
+Coco bật đèn phòng ngủ và bật quạt
+Coco bật đèn phòng ngủ và bật quạt phòng khách
+Coco bật đèn phòng ngủ và bật quạt phòng ngủ
+Coco bật đèn phòng ngủ và tắt đèn
+Coco bật đèn phòng ngủ và tắt đèn phòng khách
+Coco bật đèn phòng ngủ và tắt đèn phòng ngủ
+Coco bật đèn phòng ngủ và tắt quạt
+Coco bật đèn phòng ngủ và tắt quạt phòng khách
+Coco bật đèn phòng ngủ và tắt quạt phòng ngủ
+Coco bật đèn phòng ngủ và bật camera
+Coco bật đèn phòng ngủ và tắt camera
+Coco bật đèn phòng ngủ và mở cửa
+Coco bật đèn phòng ngủ và đóng cửa
+Coco bật quạt và bật đèn
+Coco bật quạt và bật đèn phòng khách
+Coco bật quạt và bật đèn phòng ngủ
+Coco bật quạt và bật quạt
+Coco bật quạt và bật quạt phòng khách
+Coco bật quạt và bật quạt phòng ngủ
+Coco bật quạt và tắt đèn
+Coco bật quạt và tắt đèn phòng khách
+Coco bật quạt và tắt đèn phòng ngủ
+Coco bật quạt và tắt quạt
+Coco bật quạt và tắt quạt phòng khách
+Coco bật quạt và tắt quạt phòng ngủ
+Coco bật quạt và bật camera
+Coco bật quạt và tắt camera
+Coco bật quạt và mở cửa
+Coco bật quạt và đóng cửa
+Coco bật quạt phòng khách và bật đèn
+Coco bật quạt phòng khách và bật đèn phòng khách
+Coco bật quạt phòng khách và bật đèn phòng ngủ
+Coco bật quạt phòng khách và bật quạt
+Coco bật quạt phòng khách và bật quạt phòng khách
+Coco bật quạt phòng khách và bật quạt phòng ngủ
+Coco bật quạt phòng khách và tắt đèn
+Coco bật quạt phòng khách và tắt đèn phòng khách
+Coco bật quạt phòng khách và tắt đèn phòng ngủ
+Coco bật quạt phòng khách và tắt quạt
+Coco bật quạt phòng khách và tắt quạt phòng khách
+Coco bật quạt phòng khách và tắt quạt phòng ngủ
+Coco bật quạt phòng khách và bật camera
+Coco bật quạt phòng khách và tắt camera
+Coco bật quạt phòng khách và mở cửa
+Coco bật quạt phòng khách và đóng cửa
+Coco bật quạt phòng ngủ và bật đèn
+Coco bật quạt phòng ngủ và bật đèn phòng khách
+Coco bật quạt phòng ngủ và bật đèn phòng ngủ
+Coco bật quạt phòng ngủ và bật quạt
+Coco bật quạt phòng ngủ và bật quạt phòng khách
+Coco bật quạt phòng ngủ và bật quạt phòng ngủ
+Coco bật quạt phòng ngủ và tắt đèn
+Coco bật quạt phòng ngủ và tắt đèn phòng khách
+Coco bật quạt phòng ngủ và tắt đèn phòng ngủ
+Coco bật quạt phòng ngủ và tắt quạt
+Coco bật quạt phòng ngủ và tắt quạt phòng khách
+Coco bật quạt phòng ngủ và tắt quạt phòng ngủ
+Coco bật quạt phòng ngủ và bật camera
+Coco bật quạt phòng ngủ và tắt camera
+Coco bật quạt phòng ngủ và mở cửa
+Coco bật quạt phòng ngủ và đóng cửa
+Coco tắt đèn và bật đèn
+Coco tắt đèn và bật đèn phòng khách
+Coco tắt đèn và bật đèn phòng ngủ
+Coco tắt đèn và bật quạt
+Coco tắt đèn và bật quạt phòng khách
+Coco tắt đèn và bật quạt phòng ngủ
+Coco tắt đèn và tắt đèn
+Coco tắt đèn và tắt đèn phòng khách
+Coco tắt đèn và tắt đèn phòng ngủ
+Coco tắt đèn và tắt quạt
+Coco tắt đèn và tắt quạt phòng khách
+Coco tắt đèn và tắt quạt phòng ngủ
+Coco tắt đèn và bật camera
+Coco tắt đèn và tắt camera
+Coco tắt đèn và mở cửa
+Coco tắt đèn và đóng cửa
+Coco tắt đèn phòng khách và bật đèn
+Coco tắt đèn phòng khách và bật đèn phòng khách
+Coco tắt đèn phòng khách và bật đèn phòng ngủ
+Coco tắt đèn phòng khách và bật quạt
+Coco tắt đèn phòng khách và bật quạt phòng khách
+Coco tắt đèn phòng khách và bật quạt phòng ngủ
+Coco tắt đèn phòng khách và tắt đèn
+Coco tắt đèn phòng khách và tắt đèn phòng khách
+Coco tắt đèn phòng khách và tắt đèn phòng ngủ
+Coco tắt đèn phòng khách và tắt quạt
+Coco tắt đèn phòng khách và tắt quạt phòng khách
+Coco tắt đèn phòng khách và tắt quạt phòng ngủ
+Coco tắt đèn phòng khách và bật camera
+Coco tắt đèn phòng khách và tắt camera
+Coco tắt đèn phòng khách và mở cửa
+Coco tắt đèn phòng khách và đóng cửa
+Coco tắt đèn phòng ngủ và bật đèn
+Coco tắt đèn phòng ngủ và bật đèn phòng khách
+Coco tắt đèn phòng ngủ và bật đèn phòng ngủ
+Coco tắt đèn phòng ngủ và bật quạt
+Coco tắt đèn phòng ngủ và bật quạt phòng khách
+Coco tắt đèn phòng ngủ và bật quạt phòng ngủ
+Coco tắt đèn phòng ngủ và tắt đèn
+Coco tắt đèn phòng ngủ và tắt đèn phòng khách
+Coco tắt đèn phòng ngủ và tắt đèn phòng ngủ
+Coco tắt đèn phòng ngủ và tắt quạt
+Coco tắt đèn phòng ngủ và tắt quạt phòng khách
+Coco tắt đèn phòng ngủ và tắt quạt phòng ngủ
+Coco tắt đèn phòng ngủ và bật camera
+Coco tắt đèn phòng ngủ và tắt camera
+Coco tắt đèn phòng ngủ và mở cửa
+Coco tắt đèn phòng ngủ và đóng cửa
+Coco tắt quạt và bật đèn
+Coco tắt quạt và bật đèn phòng khách
+Coco tắt quạt và bật đèn phòng ngủ
+Coco tắt quạt và bật quạt
+Coco tắt quạt và bật quạt phòng khách
+Coco tắt quạt và bật quạt phòng ngủ
+Coco tắt quạt và tắt đèn
+Coco tắt quạt và tắt đèn phòng khách
+Coco tắt quạt và tắt đèn phòng ngủ
+Coco tắt quạt và tắt quạt
+Coco tắt quạt và tắt quạt phòng khách
+Coco tắt quạt và tắt quạt phòng ngủ
+Coco tắt quạt và bật camera
+Coco tắt quạt và tắt camera
+Coco tắt quạt và mở cửa
+Coco tắt quạt và đóng cửa
+Coco tắt quạt phòng khách và bật đèn
+Coco tắt quạt phòng khách và bật đèn phòng khách
+Coco tắt quạt phòng khách và bật đèn phòng ngủ
+Coco tắt quạt phòng khách và bật quạt
+Coco tắt quạt phòng khách và bật quạt phòng khách
+Coco tắt quạt phòng khách và bật quạt phòng ngủ
+Coco tắt quạt phòng khách và tắt đèn
+Coco tắt quạt phòng khách và tắt đèn phòng khách
+Coco tắt quạt phòng khách và tắt đèn phòng ngủ
+Coco tắt quạt phòng khách và tắt quạt
+Coco tắt quạt phòng khách và tắt quạt phòng khách
+Coco tắt quạt phòng khách và tắt quạt phòng ngủ
+Coco tắt quạt phòng khách và bật camera
+Coco tắt quạt phòng khách và tắt camera
+Coco tắt quạt phòng khách và mở cửa
+Coco tắt quạt phòng khách và đóng cửa
+Coco tắt quạt phòng ngủ và bật đèn
+Coco tắt quạt phòng ngủ và bật đèn phòng khách
+Coco tắt quạt phòng ngủ và bật đèn phòng ngủ
+Coco tắt quạt phòng ngủ và bật quạt
+Coco tắt quạt phòng ngủ và bật quạt phòng khách
+Coco tắt quạt phòng ngủ và bật quạt phòng ngủ
+Coco tắt quạt phòng ngủ và tắt đèn
+Coco tắt quạt phòng ngủ và tắt đèn phòng khách
+Coco tắt quạt phòng ngủ và tắt đèn phòng ngủ
+Coco tắt quạt phòng ngủ và tắt quạt
+Coco tắt quạt phòng ngủ và tắt quạt phòng khách
+Coco tắt quạt phòng ngủ và tắt quạt phòng ngủ
+Coco tắt quạt phòng ngủ và bật camera
+Coco tắt quạt phòng ngủ và tắt camera
+Coco tắt quạt phòng ngủ và mở cửa
+Coco tắt quạt phòng ngủ và đóng cửa
+Coco bật camera và bật đèn
+Coco bật camera và bật đèn phòng khách
+Coco bật camera và bật đèn phòng ngủ
+Coco bật camera và bật quạt
+Coco bật camera và bật quạt phòng khách
+Coco bật camera và bật quạt phòng ngủ
+Coco bật camera và tắt đèn
+Coco bật camera và tắt đèn phòng khách
+Coco bật camera và tắt đèn phòng ngủ
+Coco bật camera và tắt quạt
+Coco bật camera và tắt quạt phòng khách
+Coco bật camera và tắt quạt phòng ngủ
+Coco bật camera và bật camera
+Coco bật camera và tắt camera
+Coco bật camera và mở cửa
+Coco bật camera và đóng cửa
+Coco tắt camera và bật đèn
+Coco tắt camera và bật đèn phòng khách
+Coco tắt camera và bật đèn phòng ngủ
+Coco tắt camera và bật quạt
+Coco tắt camera và bật quạt phòng khách
+Coco tắt camera và bật quạt phòng ngủ
+Coco tắt camera và tắt đèn
+Coco tắt camera và tắt đèn phòng khách
+Coco tắt camera và tắt đèn phòng ngủ
+Coco tắt camera và tắt quạt
+Coco tắt camera và tắt quạt phòng khách
+Coco tắt camera và tắt quạt phòng ngủ
+Coco tắt camera và bật camera
+Coco tắt camera và tắt camera
+Coco tắt camera và mở cửa
+Coco tắt camera và đóng cửa
+Coco mở cửa và bật đèn
+Coco mở cửa và bật đèn phòng khách
+Coco mở cửa và bật đèn phòng ngủ
+Coco mở cửa và bật quạt
+Coco mở cửa và bật quạt phòng khách
+Coco mở cửa và bật quạt phòng ngủ
+Coco mở cửa và tắt đèn
+Coco mở cửa và tắt đèn phòng khách
+Coco mở cửa và tắt đèn phòng ngủ
+Coco mở cửa và tắt quạt
+Coco mở cửa và tắt quạt phòng khách
+Coco mở cửa và tắt quạt phòng ngủ
+Coco mở cửa và bật camera
+Coco mở cửa và tắt camera
+Coco mở cửa và mở cửa
+Coco mở cửa và đóng cửa
+Coco đóng cửa và bật đèn
+Coco đóng cửa và bật đèn phòng khách
+Coco đóng cửa và bật đèn phòng ngủ
+Coco đóng cửa và bật quạt
+Coco đóng cửa và bật quạt phòng khách
+Coco đóng cửa và bật quạt phòng ngủ
+Coco đóng cửa và tắt đèn
+Coco đóng cửa và tắt đèn phòng khách
+Coco đóng cửa và tắt đèn phòng ngủ
+Coco đóng cửa và tắt quạt
+Coco đóng cửa và tắt quạt phòng khách
+Coco đóng cửa và tắt quạt phòng ngủ
+Coco đóng cửa và bật camera
+Coco đóng cửa và tắt camera
+Coco đóng cửa và mở cửa
+Coco đóng cửa và đóng cửa
+Coco tiến 1 cm và bật đèn
+Coco tiến 1 cm và bật đèn phòng khách
+Coco tiến 1 cm và bật đèn phòng ngủ
+Coco tiến 1 cm và bật quạt
+Coco tiến 1 cm và bật quạt phòng khách
+Coco tiến 1 cm và bật quạt phòng ngủ
+Coco tiến 1 cm và tắt đèn
+Coco tiến 1 cm và tắt đèn phòng khách
+Coco tiến 1 cm và tắt đèn phòng ngủ
+Coco tiến 1 cm và tắt quạt
+Coco tiến 1 cm và tắt quạt phòng khách
+Coco tiến 1 cm và tắt quạt phòng ngủ
+Coco tiến 10 cm và bật đèn
+Coco tiến 10 cm và bật đèn phòng khách
+Coco tiến 10 cm và bật đèn phòng ngủ
+Coco tiến 10 cm và bật quạt
+Coco tiến 10 cm và bật quạt phòng khách
+Coco tiến 10 cm và bật quạt phòng ngủ
+Coco tiến 10 cm và tắt đèn
+Coco tiến 10 cm và tắt đèn phòng khách
+Coco tiến 10 cm và tắt đèn phòng ngủ
+Coco tiến 10 cm và tắt quạt
+Coco tiến 10 cm và tắt quạt phòng khách
+Coco tiến 10 cm và tắt quạt phòng ngủ
+Coco tiến 30 cm và bật đèn
+Coco tiến 30 cm và bật đèn phòng khách
+Coco tiến 30 cm và bật đèn phòng ngủ
+Coco tiến 30 cm và bật quạt
+Coco tiến 30 cm và bật quạt phòng khách
+Coco tiến 30 cm và bật quạt phòng ngủ
+Coco tiến 30 cm và tắt đèn
+Coco tiến 30 cm và tắt đèn phòng khách
+Coco tiến 30 cm và tắt đèn phòng ngủ
+Coco tiến 30 cm và tắt quạt
+Coco tiến 30 cm và tắt quạt phòng khách
+Coco tiến 30 cm và tắt quạt phòng ngủ
+Coco tiến 0,5 cm và bật đèn
+Coco tiến 0,5 cm và bật đèn phòng khách
+Coco tiến 0,5 cm và bật đèn phòng ngủ
+Coco tiến 0,5 cm và bật quạt
+Coco tiến 0,5 cm và bật quạt phòng khách
+Coco tiến 0,5 cm và bật quạt phòng ngủ
+Coco tiến 0,5 cm và tắt đèn
+Coco tiến 0,5 cm và tắt đèn phòng khách
+Coco tiến 0,5 cm và tắt đèn phòng ngủ
+Coco tiến 0,5 cm và tắt quạt
+Coco tiến 0,5 cm và tắt quạt phòng khách
+Coco tiến 0,5 cm và tắt quạt phòng ngủ
+Coco tiến ba cm và bật đèn
+Coco tiến ba cm và bật đèn phòng khách
+Coco tiến ba cm và bật đèn phòng ngủ
+Coco tiến ba cm và bật quạt
+Coco tiến ba cm và bật quạt phòng khách
+Coco tiến ba cm và bật quạt phòng ngủ
+Coco tiến ba cm và tắt đèn
+Coco tiến ba cm và tắt đèn phòng khách
+Coco tiến ba cm và tắt đèn phòng ngủ
+Coco tiến ba cm và tắt quạt
+Coco tiến ba cm và tắt quạt phòng khách
+Coco tiến ba cm và tắt quạt phòng ngủ
+Coco tiến lên 3 cm và bật đèn
+Coco tiến lên 3 cm và bật đèn phòng khách
+Coco tiến lên 3 cm và bật đèn phòng ngủ
+Coco tiến lên 3 cm và bật quạt
+Coco tiến lên 3 cm và bật quạt phòng khách
+Coco tiến lên 3 cm và bật quạt phòng ngủ
+Coco tiến lên 3 cm và tắt đèn
+Coco tiến lên 3 cm và tắt đèn phòng khách
+Coco tiến lên 3 cm và tắt đèn phòng ngủ
+Coco tiến lên 3 cm và tắt quạt
+Coco tiến lên 3 cm và tắt quạt phòng khách
+Coco tiến lên 3 cm và tắt quạt phòng ngủ
+Coco tiến lên 20 cm và bật đèn
+Coco tiến lên 20 cm và bật đèn phòng khách
+Coco tiến lên 20 cm và bật đèn phòng ngủ
+Coco tiến lên 20 cm và bật quạt
+Coco tiến lên 20 cm và bật quạt phòng khách
+Coco tiến lên 20 cm và bật quạt phòng ngủ
+Coco tiến lên 20 cm và tắt đèn
+Coco tiến lên 20 cm và tắt đèn phòng khách
+Coco tiến lên 20 cm và tắt đèn phòng ngủ
+Coco tiến lên 20 cm và tắt quạt
+Coco tiến lên 20 cm và tắt quạt phòng khách
+Coco tiến lên 20 cm và tắt quạt phòng ngủ
+Coco tiến lên 75 cm và bật đèn
+Coco tiến lên 75 cm và bật đèn phòng khách
+Coco tiến lên 75 cm và bật đèn phòng ngủ
+Coco tiến lên 75 cm và bật quạt
+Coco tiến lên 75 cm và bật quạt phòng khách
+Coco tiến lên 75 cm và bật quạt phòng ngủ
+Coco tiến lên 75 cm và tắt đèn
+Coco tiến lên 75 cm và tắt đèn phòng khách
+Coco tiến lên 75 cm và tắt đèn phòng ngủ
+Coco tiến lên 75 cm và tắt quạt
+Coco tiến lên 75 cm và tắt quạt phòng khách
+Coco tiến lên 75 cm và tắt quạt phòng ngủ
+Coco tiến lên một cm và bật đèn
+Coco tiến lên một cm và bật đèn phòng khách
+Coco tiến lên một cm và bật đèn phòng ngủ
+Coco tiến lên một cm và bật quạt
+Coco tiến lên một cm và bật quạt phòng khách
+Coco tiến lên một cm và bật quạt phòng ngủ
+Coco tiến lên một cm và tắt đèn
+Coco tiến lên một cm và tắt đèn phòng khách
+Coco tiến lên một cm và tắt đèn phòng ngủ
+Coco tiến lên một cm và tắt quạt
+Coco tiến lên một cm và tắt quạt phòng khách
+Coco tiến lên một cm và tắt quạt phòng ngủ
+Coco đi tới 1 cm và bật đèn
+Coco đi tới 1 cm và bật đèn phòng khách
+Coco đi tới 1 cm và bật đèn phòng ngủ
+Coco đi tới 1 cm và bật quạt
+Coco đi tới 1 cm và bật quạt phòng khách
+Coco đi tới 1 cm và bật quạt phòng ngủ
+Coco đi tới 1 cm và tắt đèn
+Coco đi tới 1 cm và tắt đèn phòng khách
+Coco đi tới 1 cm và tắt đèn phòng ngủ
+Coco đi tới 1 cm và tắt quạt
+Coco đi tới 1 cm và tắt quạt phòng khách
+Coco đi tới 1 cm và tắt quạt phòng ngủ
+Coco đi tới 10 cm và bật đèn
+Coco đi tới 10 cm và bật đèn phòng khách
+Coco đi tới 10 cm và bật đèn phòng ngủ
+Coco đi tới 10 cm và bật quạt
+Coco đi tới 10 cm và bật quạt phòng khách
+Coco đi tới 10 cm và bật quạt phòng ngủ
+Coco đi tới 10 cm và tắt đèn
+Coco đi tới 10 cm và tắt đèn phòng khách
+Coco đi tới 10 cm và tắt đèn phòng ngủ
+Coco đi tới 10 cm và tắt quạt
+Coco đi tới 10 cm và tắt quạt phòng khách
+Coco đi tới 10 cm và tắt quạt phòng ngủ
+Coco đi tới 30 cm và bật đèn
+Coco đi tới 30 cm và bật đèn phòng khách
+Coco đi tới 30 cm và bật đèn phòng ngủ
+Coco đi tới 30 cm và bật quạt
+Coco đi tới 30 cm và bật quạt phòng khách
+Coco đi tới 30 cm và bật quạt phòng ngủ
+Coco đi tới 30 cm và tắt đèn
+Coco đi tới 30 cm và tắt đèn phòng khách
+Coco đi tới 30 cm và tắt đèn phòng ngủ
+Coco đi tới 30 cm và tắt quạt
+Coco đi tới 30 cm và tắt quạt phòng khách
+Coco đi tới 30 cm và tắt quạt phòng ngủ
+Coco đi tới 0,5 cm và bật đèn
+Coco đi tới 0,5 cm và bật đèn phòng khách
+Coco đi tới 0,5 cm và bật đèn phòng ngủ
+Coco đi tới 0,5 cm và bật quạt
+Coco đi tới 0,5 cm và bật quạt phòng khách
+Coco đi tới 0,5 cm và bật quạt phòng ngủ
+Coco đi tới 0,5 cm và tắt đèn
+Coco đi tới 0,5 cm và tắt đèn phòng khách
+Coco đi tới 0,5 cm và tắt đèn phòng ngủ
+Coco đi tới 0,5 cm và tắt quạt
+Coco đi tới 0,5 cm và tắt quạt phòng khách
+Coco đi tới 0,5 cm và tắt quạt phòng ngủ
+Coco đi tới ba cm và bật đèn
+Coco đi tới ba cm và bật đèn phòng khách
+Coco đi tới ba cm và bật đèn phòng ngủ
+Coco đi tới ba cm và bật quạt
+Coco đi tới ba cm và bật quạt phòng khách
+Coco đi tới ba cm và bật quạt phòng ngủ
+Coco đi tới ba cm và tắt đèn
+Coco đi tới ba cm và tắt đèn phòng khách
+Coco đi tới ba cm và tắt đèn phòng ngủ
+Coco đi tới ba cm và tắt quạt
+Coco đi tới ba cm và tắt quạt phòng khách
+Coco đi tới ba cm và tắt quạt phòng ngủ
+Coco lùi 3 cm và bật đèn
+Coco lùi 3 cm và bật đèn phòng khách
+Coco lùi 3 cm và bật đèn phòng ngủ
+Coco lùi 3 cm và bật quạt
+Coco lùi 3 cm và bật quạt phòng khách
+Coco lùi 3 cm và bật quạt phòng ngủ
+Coco lùi 3 cm và tắt đèn
+Coco lùi 3 cm và tắt đèn phòng khách
+Coco lùi 3 cm và tắt đèn phòng ngủ
+Coco lùi 3 cm và tắt quạt
+Coco lùi 3 cm và tắt quạt phòng khách
+Coco lùi 3 cm và tắt quạt phòng ngủ
+Coco lùi 20 cm và bật đèn
+Coco lùi 20 cm và bật đèn phòng khách
+Coco lùi 20 cm và bật đèn phòng ngủ
+Coco lùi 20 cm và bật quạt
+Coco lùi 20 cm và bật quạt phòng khách
+Coco lùi 20 cm và bật quạt phòng ngủ
+Coco lùi 20 cm và tắt đèn
+Coco lùi 20 cm và tắt đèn phòng khách
+Coco lùi 20 cm và tắt đèn phòng ngủ
+Coco lùi 20 cm và tắt quạt
+Coco lùi 20 cm và tắt quạt phòng khách
+Coco lùi 20 cm và tắt quạt phòng ngủ
+Coco lùi 75 cm và bật đèn
+Coco lùi 75 cm và bật đèn phòng khách
+Coco lùi 75 cm và bật đèn phòng ngủ
+Coco lùi 75 cm và bật quạt
+Coco lùi 75 cm và bật quạt phòng khách
+Coco lùi 75 cm và bật quạt phòng ngủ
+Coco lùi 75 cm và tắt đèn
+Coco lùi 75 cm và tắt đèn phòng khách
+Coco lùi 75 cm và tắt đèn phòng ngủ
+Coco lùi 75 cm và tắt quạt
+Coco lùi 75 cm và tắt quạt phòng khách
+Coco lùi 75 cm và tắt quạt phòng ngủ
+Coco lùi một cm và bật đèn
+Coco lùi một cm và bật đèn phòng khách
+Coco lùi một cm và bật đèn phòng ngủ
+Coco lùi một cm và bật quạt
+Coco lùi một cm và bật quạt phòng khách
+Coco lùi một cm và bật quạt phòng ngủ
+Coco lùi một cm và tắt đèn
+Coco lùi một cm và tắt đèn phòng khách
+Coco lùi một cm và tắt đèn phòng ngủ
+Coco lùi một cm và tắt quạt
+Coco lùi một cm và tắt quạt phòng khách
+Coco lùi một cm và tắt quạt phòng ngủ
+Coco lùi lại 1 cm và bật đèn
+Coco lùi lại 1 cm và bật đèn phòng khách
+Coco lùi lại 1 cm và bật đèn phòng ngủ
+Coco lùi lại 1 cm và bật quạt
+Coco lùi lại 1 cm và bật quạt phòng khách
+Coco lùi lại 1 cm và bật quạt phòng ngủ
+Coco lùi lại 1 cm và tắt đèn
+Coco lùi lại 1 cm và tắt đèn phòng khách
+Coco lùi lại 1 cm và tắt đèn phòng ngủ
+Coco lùi lại 1 cm và tắt quạt
+Coco lùi lại 1 cm và tắt quạt phòng khách
+Coco lùi lại 1 cm và tắt quạt phòng ngủ
+Coco lùi lại 10 cm và bật đèn
+Coco lùi lại 10 cm và bật đèn phòng khách
+Coco lùi lại 10 cm và bật đèn phòng ngủ
+Coco lùi lại 10 cm và bật quạt
+Coco lùi lại 10 cm và bật quạt phòng khách
+Coco lùi lại 10 cm và bật quạt phòng ngủ
+Coco lùi lại 10 cm và tắt đèn
+Coco lùi lại 10 cm và tắt đèn phòng khách
+Coco lùi lại 10 cm và tắt đèn phòng ngủ
+Coco lùi lại 10 cm và tắt quạt
+Coco lùi lại 10 cm và tắt quạt phòng khách
+Coco lùi lại 10 cm và tắt quạt phòng ngủ
+Coco lùi lại 30 cm và bật đèn
+Coco lùi lại 30 cm và bật đèn phòng khách
+Coco lùi lại 30 cm và bật đèn phòng ngủ
+Coco lùi lại 30 cm và bật quạt
+Coco lùi lại 30 cm và bật quạt phòng khách
+Coco lùi lại 30 cm và bật quạt phòng ngủ
+Coco lùi lại 30 cm và tắt đèn
+Coco lùi lại 30 cm và tắt đèn phòng khách
+Coco lùi lại 30 cm và tắt đèn phòng ngủ
+Coco lùi lại 30 cm và tắt quạt
+Coco lùi lại 30 cm và tắt quạt phòng khách
+Coco lùi lại 30 cm và tắt quạt phòng ngủ
+Coco lùi lại 0,5 cm và bật đèn
+Coco lùi lại 0,5 cm và bật đèn phòng khách
+Coco lùi lại 0,5 cm và bật đèn phòng ngủ
+Coco lùi lại 0,5 cm và bật quạt
+Coco lùi lại 0,5 cm và bật quạt phòng khách
+Coco lùi lại 0,5 cm và bật quạt phòng ngủ
+Coco lùi lại 0,5 cm và tắt đèn
+Coco lùi lại 0,5 cm và tắt đèn phòng khách
+Coco lùi lại 0,5 cm và tắt đèn phòng ngủ
+Coco lùi lại 0,5 cm và tắt quạt
+Coco lùi lại 0,5 cm và tắt quạt phòng khách
+Coco lùi lại 0,5 cm và tắt quạt phòng ngủ
+Coco lùi lại ba cm và bật đèn
+Coco lùi lại ba cm và bật đèn phòng khách
+Coco lùi lại ba cm và bật đèn phòng ngủ
+Coco lùi lại ba cm và bật quạt
+Coco lùi lại ba cm và bật quạt phòng khách
+Coco lùi lại ba cm và bật quạt phòng ngủ
+Coco lùi lại ba cm và tắt đèn
+Coco lùi lại ba cm và tắt đèn phòng khách
+Coco lùi lại ba cm và tắt đèn phòng ngủ
+Coco lùi lại ba cm và tắt quạt
+Coco lùi lại ba cm và tắt quạt phòng khách
+Coco lùi lại ba cm và tắt quạt phòng ngủ

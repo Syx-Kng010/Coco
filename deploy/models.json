@@ -23,6 +23,14 @@
     "sha256": "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5",
     "size": 2497280256
   },
+  "yolov8n": {
+    "repo": "salim4n/yolov8n-detect-onnx",
+    "revision": "98100409491fa67f62a2e780a4efe485b86dfd0b",
+    "file": "yolov8n-onnx-web/yolov8n.onnx",
+    "destination": "models/vision/yolov8n.onnx",
+    "sha256": "162ec5e9d2886fc411e4b81811c731e81a72c8f85571de1e0ab040833d92d4f2",
+    "size": 12823637
+  },
   "whisper-medium-q5": {
     "repo": "ggerganov/whisper.cpp",
     "revision": "5359861c739e955e79d9a303bcbc70fb988958b1",
@@ -30,5 +38,149 @@
     "destination": "models/whisper/ggml-medium-q5_0.bin",
     "sha256": "19fea4b380c3a618ec4723c3eef2eb785ffba0d0538cf43f8f235e7b3b34220f",
     "size": 539212467
+  },
+  "phowhisper-small": {
+    "repo": "dongxiat/ggml-PhoWhisper-small",
+    "revision": "b6677d19bc96a276d7cf5006e2ea18e18d02df16",
+    "file": "ggml-PhoWhisper-small.bin",
+    "destination": "models/whisper/ggml-phowhisper-small.bin",
+    "sha256": "db8de368e822fce5dcdce7c0c4c80c4b554c27655516dea5ec8c093e22f58785",
+    "size": 487601984
+  },
+  "qwen3-0.6b": {
+    "repo": "Qwen/Qwen3-0.6B-GGUF",
+    "revision": "23749fefcc72300e3a2ad315e1317431b06b590a",
+    "file": "Qwen3-0.6B-Q8_0.gguf",
+    "destination": "models/llm/qwen3-0.6b-q8_0.gguf",
+    "sha256": "9465e63a22add5354d9bb4b99e90117043c7124007664907259bd16d043bb031",
+    "size": 639446688
+  },
+  "piper-vi": {
+    "repo": "rhasspy/piper-voices",
+    "revision": "a71e68ee0ba811eb9dccd018bcc7c824aaf3ac3e",
+    "file": "vi/vi_VN/vais1000/medium/vi_VN-vais1000-medium.onnx",
+    "destination": "models/tts/vi_VN-vais1000-medium.onnx",
+    "sha256": "0567643f67b8329a46b3f0b549befc58e1e7e21ef558677768068d23a41d8471",
+    "size": 63221984
+  },
+  "piper-vi-config": {
+    "repo": "rhasspy/piper-voices",
+    "revision": "a71e68ee0ba811eb9dccd018bcc7c824aaf3ac3e",
+    "file": "vi/vi_VN/vais1000/medium/vi_VN-vais1000-medium.onnx.json",
+    "destination": "models/tts/vi_VN-vais1000-medium.onnx.json",
+    "sha256": "19240ab1eb13e5eb9c7dd00f9d1de5db08ff88d591c5008cbd24f1a25f51e13a",
+    "size": 6197
+  },
+  "phowhisper-ct2-config-json": {
+    "repo": "mad1999/pho-whisper-small-ct2",
+    "revision": "9b086d1fca43d39efa2fde11f75b3968151d7d09",
+    "file": "config.json",
+    "destination": "models/whisper/phowhisper-small-ct2/config.json",
+    "sha256": "b55496ac7940a7ae47d2c01eab40edfd8701feec1229d9cce3b40014383fb828",
+    "size": 2370
+  },
+  "phowhisper-ct2-model-bin": {
+    "repo": "mad1999/pho-whisper-small-ct2",
+    "revision": "9b086d1fca43d39efa2fde11f75b3968151d7d09",
+    "file": "model.bin",
+    "destination": "models/whisper/phowhisper-small-ct2/model.bin",
+    "sha256": "e355a331aefac83911c6088344cb7d78e2f88718120f247d5beb47d0bf4fb807",
+    "size": 483546977
+  },
+  "phowhisper-ct2-preprocessor_config-json": {
+    "repo": "mad1999/pho-whisper-small-ct2",
+    "revision": "9b086d1fca43d39efa2fde11f75b3968151d7d09",
+    "file": "preprocessor_config.json",
+    "destination": "models/whisper/phowhisper-small-ct2/preprocessor_config.json",
+    "sha256": "a6a76d28c93edb273669eb9e0b0636a2bddbb1272c3261e47b7ca6dfdbac1b8d",
+    "size": 339
+  },
+  "phowhisper-ct2-tokenizer-json": {
+    "repo": "mad1999/pho-whisper-small-ct2",
+    "revision": "9b086d1fca43d39efa2fde11f75b3968151d7d09",
+    "file": "tokenizer.json",
+    "destination": "models/whisper/phowhisper-small-ct2/tokenizer.json",
+    "sha256": "c218b12acbc2168cad951ae8a8c8d345df09dfa63b787214d4ac27762170fd7b",
+    "size": 2204003
+  },
+  "phowhisper-ct2-vocabulary-json": {
+    "repo": "mad1999/pho-whisper-small-ct2",
+    "revision": "9b086d1fca43d39efa2fde11f75b3968151d7d09",
+    "file": "vocabulary.json",
+    "destination": "models/whisper/phowhisper-small-ct2/vocabulary.json",
+    "sha256": "5ad28279db5e546349708b9a74736e2c018737ac5a600f1048f1f26c99b85b47",
+    "size": 1068103
+  },
+  "whisper-turbo-config-json": {
+    "repo": "dropbox-dash/faster-whisper-large-v3-turbo",
+    "revision": "0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf",
+    "file": "config.json",
+    "destination": "models/whisper/large-v3-turbo-ct2/config.json",
+    "sha256": "b0253ea6c0d3bea6b1e19e91a02acfd3b53f4467362efcb5a3e6b16c9b3a9b7e",
+    "size": 2263
+  },
+  "whisper-turbo-model-bin": {
+    "repo": "dropbox-dash/faster-whisper-large-v3-turbo",
+    "revision": "0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf",
+    "file": "model.bin",
+    "destination": "models/whisper/large-v3-turbo-ct2/model.bin",
+    "sha256": "e76620f83d5f5b69efd3d87e3dc180c1bd21df9fbebacfd4335e5e1efcc018da",
+    "size": 1617884929
+  },
+  "whisper-turbo-preprocessor_config-json": {
+    "repo": "dropbox-dash/faster-whisper-large-v3-turbo",
+    "revision": "0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf",
+    "file": "preprocessor_config.json",
+    "destination": "models/whisper/large-v3-turbo-ct2/preprocessor_config.json",
+    "sha256": "7ccc62c6f2765af1f3b46c00c9b5894426835a05021c8b9c01eecb6dfb542711",
+    "size": 340
+  },
+  "whisper-turbo-tokenizer-json": {
+    "repo": "dropbox-dash/faster-whisper-large-v3-turbo",
+    "revision": "0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf",
+    "file": "tokenizer.json",
+    "destination": "models/whisper/large-v3-turbo-ct2/tokenizer.json",
+    "sha256": "297b13372ac43916285644fb9687add3cc62ee2a1adb60da3dc25cc94c1871fd",
+    "size": 2710337
+  },
+  "whisper-turbo-vocabulary-json": {
+    "repo": "dropbox-dash/faster-whisper-large-v3-turbo",
+    "revision": "0a363e9161cbc7ed1431c9597a8ceaf0c4f78fcf",
+    "file": "vocabulary.json",
+    "destination": "models/whisper/large-v3-turbo-ct2/vocabulary.json",
+    "sha256": "c69260f2ab26d659b7c398f9a2b2b48ed0df16c3b47d7326782fd9cba71690c1",
+    "size": 1068114
+  },
+  "whisper-small-config-json": {
+    "repo": "Systran/faster-whisper-small",
+    "revision": "536b0662742c02347bc0e980a01041f333bce120",
+    "file": "config.json",
+    "destination": "models/whisper/small-ct2/config.json",
+    "sha256": "b55496ac7940a7ae47d2c01eab40edfd8701feec1229d9cce3b40014383fb828",
+    "size": 2370
+  },
+  "whisper-small-model-bin": {
+    "repo": "Systran/faster-whisper-small",
+    "revision": "536b0662742c02347bc0e980a01041f333bce120",
+    "file": "model.bin",
+    "destination": "models/whisper/small-ct2/model.bin",
+    "sha256": "3e305921506d8872816023e4c273e75d2419fb89b24da97b4fe7bce14170d671",
+    "size": 483546902
+  },
+  "whisper-small-tokenizer-json": {
+    "repo": "Systran/faster-whisper-small",
+    "revision": "536b0662742c02347bc0e980a01041f333bce120",
+    "file": "tokenizer.json",
+    "destination": "models/whisper/small-ct2/tokenizer.json",
+    "sha256": "fb7b63191e9bb045082c79fd742a3106a12c99513ab30df4a0d47fa6cb6fd0ab",
+    "size": 2203239
+  },
+  "whisper-small-vocabulary-txt": {
+    "repo": "Systran/faster-whisper-small",
+    "revision": "536b0662742c02347bc0e980a01041f333bce120",
+    "file": "vocabulary.txt",
+    "destination": "models/whisper/small-ct2/vocabulary.txt",
+    "sha256": "34ce3fe1c5041027b3f8d42912270993f986dbc4bb34cf27f951e34a1e453913",
+    "size": 459861
   }
 }

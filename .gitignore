@@ -5,11 +5,14 @@ __pycache__/
 .pytest_cache/
 .runtime/
 models/
+data/memory/
 logs/*
 output/*
 evaluation/results/*
 data/audio/*.wav
 data/audio/*.m4a
+data/audio/recorded/
+data/audio/synthetic/
 deploy/aws/.terraform/
 *.tfstate*
 *.tfvars

@@ -35,6 +35,7 @@ def summarize(rows):
     all_times = [r["latency_ms"] for r in rows]
     resources = [r["resources"] for r in rows]
     speed = [r["decode_tokens_per_second"] for r in rows if r.get("decode_tokens_per_second") is not None]
+    audio_rows = [r for r in rows if "stt_wer" in r]
     return {"count": len(rows), "json_validity": rate("json_valid"),
             "schema_validity": rate("schema_valid"), "business_validity": rate("business_valid"),
             "intent_accuracy": rate("intent_correct"), "exact_command_accuracy": rate("command_correct"),
@@ -45,4 +46,7 @@ def summarize(rows):
             "sampled_peak_rss_mib": max((r["sampled_peak_rss_mib"] for r in resources), default=None),
             "decode_tokens_per_second_p50": percentile(speed, .5),
             "errors": sum(bool(r.get("error")) for r in rows),
+            "audio": {"count": len(audio_rows),
+                      "mean_wer": sum(r["stt_wer"] for r in audio_rows) / len(audio_rows) if audio_rows else None,
+                      "stt_latency_ms_p50": percentile([r["node_timings_ms"]["input"] for r in audio_rows], .5)},
             "goals": {"llm_p95_under_1s": bool(all_times) and percentile(all_times, .95) <= 1000}}

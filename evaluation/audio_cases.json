@@ -1,0 +1,124 @@
+[
+  {
+    "id": "A02",
+    "group": "direction",
+    "transcript": "Lùi lại",
+    "expected": {
+      "intent": "robot_control",
+      "commands": [
+        {
+          "target": "robot",
+          "device": "drive",
+          "action": "backward",
+          "parameters": {}
+        }
+      ]
+    },
+    "audio": "../data/audio/synthetic/C02.wav",
+    "source": "synthetic espeak-ng vi; not a human speech accuracy benchmark"
+  },
+  {
+    "id": "A07",
+    "group": "direction",
+    "transcript": "Coco tiến lên trước 5 cm",
+    "expected": {
+      "intent": "robot_control",
+      "commands": [
+        {
+          "target": "robot",
+          "device": "drive",
+          "action": "forward",
+          "parameters": {
+            "distance_cm": 5
+          }
+        }
+      ]
+    },
+    "audio": "../data/audio/synthetic/C07.wav",
+    "source": "synthetic espeak-ng vi; not a human speech accuracy benchmark"
+  },
+  {
+    "id": "A09",
+    "group": "direction",
+    "transcript": "Quay sang trái 90 độ",
+    "expected": {
+      "intent": "robot_control",
+      "commands": [
+        {
+          "target": "robot",
+          "device": "drive",
+          "action": "turn_left",
+          "parameters": {
+            "angle_deg": 90
+          }
+        }
+      ]
+    },
+    "audio": "../data/audio/synthetic/C09.wav",
+    "source": "synthetic espeak-ng vi; not a human speech accuracy benchmark"
+  },
+  {
+    "id": "A13",
+    "group": "smart_home",
+    "transcript": "Bật đèn phòng khách",
+    "expected": {
+      "intent": "smart_home_control",
+      "commands": [
+        {
+          "target": "smart_home",
+          "device": "light",
+          "action": "on",
+          "parameters": {
+            "room": "living_room"
+          }
+        }
+      ]
+    },
+    "audio": "../data/audio/synthetic/C13.wav",
+    "source": "synthetic espeak-ng vi; not a human speech accuracy benchmark"
+  },
+  {
+    "id": "A23",
+    "group": "conversation",
+    "transcript": "Xin chào Coco",
+    "expected": {
+      "intent": "conversation",
+      "commands": []
+    },
+    "audio": "../data/audio/synthetic/C23.wav",
+    "source": "synthetic espeak-ng vi; not a human speech accuracy benchmark"
+  },
+  {
+    "id": "A25",
+    "group": "conversation",
+    "transcript": "Mấy giờ rồi Coco?",
+    "expected": {
+      "intent": "conversation",
+      "commands": []
+    },
+    "audio": "../data/audio/synthetic/C25.wav",
+    "source": "synthetic espeak-ng vi; not a human speech accuracy benchmark"
+  },
+  {
+    "id": "A35",
+    "group": "clarification",
+    "transcript": "Đừng tiến lên",
+    "expected": {
+      "intent": "clarification",
+      "commands": []
+    },
+    "audio": "../data/audio/synthetic/C35.wav",
+    "source": "synthetic espeak-ng vi; not a human speech accuracy benchmark"
+  },
+  {
+    "id": "A40",
+    "group": "unsupported",
+    "transcript": "Bay lên đi Coco",
+    "expected": {
+      "intent": "unsupported",
+      "commands": []
+    },
+    "audio": "../data/audio/synthetic/C40.wav",
+    "source": "synthetic espeak-ng vi; not a human speech accuracy benchmark"
+  }
+]

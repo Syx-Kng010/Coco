@@ -19,3 +19,11 @@ class CocoState(TypedDict, total=False):
     llm_usage: dict
     tts_output: str
     audio_output: str
+    camera_control: bool
+    camera: dict
+    captured_camera: dict
+    semantic_audit: dict
+    route_source: str
+    wake_authorized: bool
+    prompt_messages: list[dict]
+    memory: dict

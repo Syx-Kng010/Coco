@@ -1,0 +1,17 @@
+[
+  {"id":1,"expected":{"intent":"robot_control","commands":[{"target":"robot","device":"drive","action":"forward","parameters":{"distance_cm":3}}]},"response_contains":["mô phỏng"]},
+  {"id":2,"expected":{"intent":"unsupported","commands":[]},"response_contains":["chưa hỗ trợ"]},
+  {"id":3,"expected":{"intent":"conversation","commands":[]},"response_contains":["giờ"]},
+  {"id":4,"expected":{"intent":"smart_home_control","commands":[{"target":"smart_home","device":"light","action":"on","parameters":{"room":"living_room"}},{"target":"smart_home","device":"fan","action":"on","parameters":{}}]},"response_contains":["mô phỏng"]},
+  {"id":5,"expected":{"intent":"clarification","commands":[]},"response_contains":["camera"]},
+  {"id":6,"expected":{"intent":"clarification","commands":[]}},
+  {"id":7,"expected":{"intent":"conversation","commands":[]},"response_contains":["chưa","dữ liệu"]},
+  {"id":8,"expected":{"intent":"conversation","commands":[]},"response_contains":["Messi","bóng đá"]},
+  {"id":9,"expected":{"intent":"clarification","commands":[]}},
+  {"id":10,"expected":{"intent":"robot_control","commands":[{"target":"robot","device":"drive","action":"forward","parameters":{"distance_cm":2.5}}]},"response_contains":["mô phỏng"]},
+  {"id":11,"expected":{"intent":"robot_control","commands":[{"target":"robot","device":"drive","action":"backward","parameters":{"distance_cm":1}}]},"response_contains":["mô phỏng"]},
+  {"id":12,"expected":{"intent":"clarification","commands":[]}},
+  {"id":13,"expected":{"intent":"clarification","commands":[]},"response_contains":["camera"]},
+  {"id":14,"expected":{"intent":"conversation","commands":[]},"response_any":[["chưa","dữ liệu"],["không","dữ liệu"],["không","cảm biến"]]},
+  {"id":15,"expected":{"intent":"clarification","commands":[]},"response_contains":["camera"]}
+]

@@ -7,10 +7,19 @@ import psutil
 
 
 def hardware_info():
-    return {"platform": platform.platform(), "architecture": platform.machine(),
+    from pathlib import Path
+    data = {"platform": platform.platform(), "architecture": platform.machine(),
             "logical_cpus": psutil.cpu_count(), "physical_cpus": psutil.cpu_count(logical=False),
             "ram_bytes": psutil.virtual_memory().total,
             "cpu_affinity": psutil.Process().cpu_affinity() if hasattr(psutil.Process(), "cpu_affinity") else None}
+    try:
+        relative = Path("/proc/self/cgroup").read_text().strip().split("::", 1)[1].lstrip("/")
+        cgroup = Path("/sys/fs/cgroup") / relative
+        data["cgroup_limits"] = {name: (cgroup / name).read_text().strip()
+                                 for name in ("memory.max", "memory.swap.max", "cpu.max")}
+    except (OSError, IndexError):
+        pass
+    return data
 
 
 class ResourceSampler:

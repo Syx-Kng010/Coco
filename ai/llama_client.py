@@ -3,7 +3,7 @@ from time import perf_counter
 
 from openai import OpenAI
 
-from ai.prompt_builder import build_messages
+from ai.prompt_builder import runtime_messages
 from config.settings import Settings
 from core.validator import load_schema
 
@@ -30,14 +30,20 @@ class LlamaClient:
 
     def generate(self, transcript: str, context: dict) -> LLMResult:
         start = perf_counter()
+        messages = runtime_messages(transcript, context, self.settings)
+        schema = load_schema()
+        if self.settings.fast_router:
+            # Clear commands were already handled locally. Fallback can only speak.
+            schema["properties"]["intent"]["enum"] = ["conversation", "clarification", "unsupported"]
+            schema["properties"]["commands"]["maxItems"] = 0
         result = self.client.chat.completions.create(
             model=self.settings.model,
-            messages=build_messages(transcript, context, self.settings.prompt_variant),
+            messages=messages,
             response_format={"type": "json_schema", "json_schema": {
-                "name": "coco_output", "strict": True, "schema": load_schema()}},
+                "name": "coco_output", "strict": True, "schema": schema}},
             temperature=self.settings.temperature, max_tokens=self.settings.max_tokens,
             extra_body={"chat_template_kwargs": {"enable_thinking": False},
-                        "reasoning_effort": "none", "cache_prompt": False},
+                        "reasoning_effort": "none", "cache_prompt": True},
         )
         elapsed = (perf_counter() - start) * 1000
         if len(result.choices) != 1 or result.choices[0].finish_reason != "stop":

@@ -21,6 +21,9 @@ class FakeClient:
             raise response
         return LLMResult(json.dumps(response) if isinstance(response, dict) else response, 1)
 
+    def close(self):
+        pass
+
 
 def test_one_inference_then_simulated_ack():
     client, firmware = FakeClient(output("backward")), MockFirmware()
@@ -87,9 +90,12 @@ def test_camera_data_read_only_on_explicit_vision_request(tmp_path):
 
 
 def test_yolo_context_on_explicit_request():
+    from ai.camera import CameraSession
     from config.settings import ROOT
     client = FakeClient({"schema_version": "1.0", "intent": "conversation", "commands": [], "response": "Có cà chua."})
-    build_graph(client, Settings()).invoke({"transcript": "Coco nhìn ảnh này", "detections_path": str(ROOT / "data/vision/tomato.json")})
+    graph = build_graph(client, Settings(), camera=CameraSession(schedule=False))
+    graph.invoke({"transcript": "cô cô bật camera"})
+    graph.invoke({"transcript": "Coco nhìn ảnh này", "detections_path": str(ROOT / "data/vision/tomato.json")})
     assert client.calls[0][1]["detections"][0]["label"] == "cà chua"
 
 

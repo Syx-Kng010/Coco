@@ -32,17 +32,18 @@ def wait_ready(process, port, timeout=180):
 def main():
     parser = argparse.ArgumentParser(description="Sequential CPU baseline, one resident model at a time")
     parser.add_argument("--models", nargs="+", default=["qwen25-3b", "qwen3-1.7b", "qwen3-4b"])
-    parser.add_argument("--prompts", nargs="+", choices=["plain", "xml", "xml_examples"], default=["xml"])
+    parser.add_argument("--prompts", nargs="+", choices=["plain", "xml", "xml_examples", "vietnamese", "compact"], default=["xml"])
     parser.add_argument("--repeats", type=int, default=3)
     parser.add_argument("--threads", type=int, default=4)
     parser.add_argument("--context", type=int, default=2048)
     parser.add_argument("--port", type=int, default=8080)
     parser.add_argument("--workflow", action="store_true")
+    parser.add_argument("--tts", action="store_true")
     parser.add_argument("--cases", type=Path)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     specifications = json.loads((ROOT / "deploy/models.json").read_text())
-    if args.repeats < 1 or set(args.models) - {"qwen25-3b", "qwen3-1.7b", "qwen3-4b"}:
+    if args.repeats < 1 or set(args.models) - {name for name in specifications if name.startswith("qwen")}:
         parser.error("Invalid model IDs or repeat count")
     # Fail before downloading/loading anything, and never benchmark an unrelated existing server.
     with socket.socket() as probe:
@@ -73,7 +74,7 @@ def main():
                                        base_url=f"http://127.0.0.1:{args.port}/v1", retries=0)
                     result_dir, summary = evaluate(selected, repeats=args.repeats, cases_path=args.cases,
                                                     output_dir=model_dir / variant, server_pids=[process.pid],
-                                                    workflow=args.workflow)
+                                                    workflow=args.workflow, tts=args.tts)
                     metadata = {"server_command": command, "model": specifications[name],
                                 "threads": args.threads, "context": args.context,
                                 "backend": "cpu", "gpu_layers": 0}
