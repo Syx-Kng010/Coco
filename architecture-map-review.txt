@@ -1,0 +1,58 @@
+﻿# Source navigation map
+
+This map describes the current Python application. It is not a hardware wiring or firmware map. The flow was checked against `main.py`, `workflow/graph.py`, `workflow/nodes.py`, `core/` and `simulation/`.
+
+## Entry points
+
+- `main.py`: CLI for one text or prerecorded-WAV request; builds settings, LLM client, memory and workflow graph. Prints the final Coco JSON; optional report/TTS output is separate.
+- `scripts/run_simulation.py`: validates configured/pinned model artifacts, starts the LLM service and simulator web server, and optionally starts a Whisper server. This is the local simulation service launcher.
+- `simulation/web.py`: browser/API interface. `Simulator` owns shared workflow components including mock firmware and invokes `build_graph` for requests.
+- `scripts/run_termux.sh`: deployment launcher that enters Ubuntu through `proot-distro`, supplies Termux-specific settings and invokes the simulation runner. It does not enable hardware transport.
+
+## Responsibilities
+
+| Area | Files | Responsibility |
+|---|---|---|
+| Workflow | `workflow/graph.py`, `workflow/nodes.py`, `workflow/state.py` | Build LangGraph, route request through input/context/router/LLM/validation/audit/dispatch/response/TTS/memory nodes, hold request state |
+| Model and prompt | `ai/llama_client.py`, `ai/local_router.py`, `ai/prompt_builder.py`, `config/prompts/` | Local LLM client, deterministic fast routes, select prompt modules and assemble model messages |
+| Voice | `ai/whisper_engine.py`, `ai/stt_decoder.py`, `ai/voice_gate.py`, `ai/tts_engine.py` | Transcription/backends, optional transcript rescoring, wake gate and speech synthesis |
+| Vision and memory | `ai/camera.py`, `ai/vision.py`, `ai/yolo_engine.py`, `ai/conversation_memory.py` | Camera session, detection data/model adapter, local conversation storage |
+| Output contract | `core/parser.py`, `core/validator.py`, `config/coco_schema.json` | Strict JSON parsing, schema/business validation and safe output construction |
+| Semantic checking | `ai/commands.py` | Parse/audit command meaning against the request; this is separate from structural validation |
+| Dispatch and simulation | `core/dispatcher.py`, `simulation/mock_firmware.py` | Revalidate and send commands to mock firmware, which updates simulated state and returns simulated results |
+| Web UI | `simulation/web.py`, `simulation/index.html`, `simulation/idle_sound.js` | Local simulator web interface and request handling |
+| Measurement | `tests/`, `evaluation/`, `benchmark/`, `reports/` | Unit/integration behavior, fixed evaluation cases, benchmark harnesses and dated evidence |
+
+## Main request path
+
+```text
+CLI (main.py) or local UI/API (simulation/web.py)
+  → build_graph (workflow/graph.py)
+  → input (text or WAV → STT)
+  → context (mock state, memory, optional request-driven camera evidence)
+  → router (local rule result or prompt/LLM)
+  → parse_output → validate_output (schema + business rules)
+  → semantic audit (ai/commands.py)
+  → dispatch (revalidation) → MockFirmware
+  → response → optional TTS → memory update
+```
+
+The graph can skip LLM inference when the local router provides structured output. Validation failures may retry the LLM according to configured retry count; LLM/transport errors are not replayed as hardware actions. Vision requests use detections as evidence and do not dispatch actuator commands. The exact conditional edges are in `workflow/graph.py`.
+
+## Safety and hardware boundary
+
+`core/dispatcher.py` currently accepts a `MockFirmware` and `workflow/graph.py` supplies one by default. `MockFirmware.execute` updates only in-memory simulated state and marks results as simulated. The recorded routes naming STM32/ESP32 controllers are labels in simulation, not real transport calls. No direct LLM-to-device path is present in this workflow. Physical UART/MQTT transport is not established here.
+
+## Tests to read by change area
+
+- Graph routing, validation flow, simulated ACK and request-driven vision: `tests/test_workflow.py`.
+- Command semantic audit and voice gate/camera behavior: `tests/test_voice_and_audit.py`.
+- Safety invariants: `tests/test_safety.py`.
+- Parser/validator and integration boundaries: `tests/test_integrations.py`.
+- HTTP/UI end-to-end path: `tests/test_end_to_end.py`.
+- STT decoder: `tests/test_stt_decoder.py`.
+- Memory and voice behavior: `tests/test_memory_and_voice.py`.
+- Camera behavior: `tests/test_camera.py`.
+
+Choose only tests relevant to the change; benchmark procedures and baseline criteria are documented with `evaluation/`, `benchmark/` and their reports.
+

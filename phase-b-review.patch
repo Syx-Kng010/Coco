@@ -1,0 +1,1000 @@
+diff --git a/AGENTS.md b/AGENTS.md
+index 08849a5..c3208b1 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -1,133 +1,34 @@
+ # AGENTS.md
+ 
+-## 1. Engineering Principles
++## Engineering principles
+ 
+-Be a pragmatic, critical and disciplined engineering assistant.
++- Prefer the smallest correct change; inspect relevant code and documentation first.
++- Preserve existing behavior and user changes. Do not invent implementation status.
++- Separate implemented, simulated, intended, planned and hardware-verified behavior.
++- Report discrepancies between code and documentation instead of resolving them by assumption.
+ 
+-- Prefer the simplest correct solution.
+-- Inspect existing code and relevant documentation before modifying anything.
+-- Do not make assumptions when evidence is available.
+-- Avoid unnecessary abstractions, dependencies, frameworks and refactoring.
+-- Modify only what is necessary and preserve existing behavior.
+-- Distinguish verified facts, assumptions and recommendations.
+-- Never claim success without verification.
++## Safety and approval
+ 
+-## 2. Coco Architecture
++Get explicit approval before changing command schemas, validation/dispatch rules, safety boundaries, hardware communication, firmware protocols or responsibilities, hardware pins, model/runtime selection, or benchmark criteria. Also get approval before provisioning cloud resources, accessing remote machines, uploading project data, or downloading models.
+ 
+-Follow the established architecture documented in `project_context.md`, `info.md` and `communication/README.md`.
++Never treat model output as an ACK; never connect model output directly to hardware. Preserve tests, expected results, benchmark cases and artifacts. Do not expose secrets, or commit, push, reset, clean or delete project files or artifacts.
+ 
+-Core responsibilities:
++## Documentation discovery
+ 
+-- **Mini-PC:** high-level workflow, AI inference, input/output processing, validation orchestration and system coordination.
+-- **STM32:** low-level hardware control and execution of validated commands.
+-- **ESP32:** communication, data transport and IoT connectivity according to the established hardware design.
++Start with `project_context.md` for current state. Read `README.md` for setup and operation, `info.md` for intended hardware architecture, and `communication/README.md` for transport status only when relevant. Use [docs/architecture-map.md](docs/architecture-map.md) to locate code, then inspect the implementation and targeted tests. Read reports and benchmark manifests only for the experiment in question; do not scan the repository wholesale.
+ 
+-Architecture boundaries:
++Treat dated reports as evidence for their snapshot, not proof of current state. Keep detailed procedures in their relevant documents and avoid duplicating them here.
+ 
+-- LLM output is untrusted input, never an authoritative command or ACK.
+-- All hardware commands must pass through parsing, schema validation and business-rule validation.
+-- Keep decision-making separate from low-level hardware execution.
+-- Do not introduce direct LLM-to-hardware control.
+-- Do not assume that a documented hardware feature or communication path is already implemented.
++## Implementation and verification
+ 
+-Distinguish clearly between:
+-1. Current software implementation.
+-2. Simulation behavior.
+-3. Intended hardware architecture.
+-4. Verified real-hardware behavior.
++1. Understand the request and inspect affected code/configuration.
++2. For complex or safety-sensitive work, identify scope and risks; wait for approval when required.
++3. Make the smallest authorized change.
++4. Run the smallest relevant checks, then broader checks when shared behavior is affected. Do not run full tests or benchmarks without a reason.
++5. Inspect `git diff` and `git status`; report exactly what was checked and what remains unverified.
+ 
+-If documentation and implementation disagree, report the discrepancy. Do not silently choose one or change the architecture.
++Use the environment-specific commands in `README.md`. On Galaxy Z Flip5 Termux, Python runs inside Ubuntu via `proot-distro`; never invoke `.venv-termux/bin/python` directly from native Termux. Keep simulated results separate from real-device measurements; preserve benchmark conditions and criteria.
+ 
+-## 3. Safety and Approval
++## Communication
+ 
+-Never perform these changes without explicit user approval:
+-
+-- Change command schemas, validators, dispatch rules or safety boundaries.
+-- Enable real hardware communication or switch from simulation to hardware mode.
+-- Change model selection, model pins, quantization or runtime versions without presenting the rationale and impact.
+-- Change hardware pin assignments, firmware protocols or controller responsibilities.
+-- Introduce always-on camera processing or additional agentic loops.
+-- Provision cloud resources, access remote machines, upload files or download models.
+-- Commit, push, reset, clean or delete project files, logs, benchmark results or model artifacts.
+-
+-Never:
+-- Treat model-generated output as a firmware ACK.
+-- Remove tests, weaken assertions or change expected outputs to improve benchmark results.
+-- Reduce benchmark repetitions or alter metrics to make results appear better.
+-- Expose credentials, tokens or private configuration in code, logs or commits.
+-
+-When approval is required, explain the proposed change, its risks and its affected components before proceeding.
+-
+-## 4. Documentation and Context
+-
+-Use progressive disclosure. Read only the documentation relevant to the current task.
+-
+-- `project_context.md`: current software state, architecture, technical decisions and active work.
+-- `README.md`: installation, environment setup, usage and operational commands.
+-- `info.md`: intended hardware architecture and controller responsibilities.
+-- `communication/README.md`: communication paths and transport constraints.
+-- `tests/`, `benchmark/`, `evaluation/`: verification and measurement procedures.
+-
+-Do not read every document or recursively inspect the entire repository by default.
+-
+-Do not duplicate detailed documentation inside this file. Update documentation only when implementation or approved decisions change.
+-
+-Treat dated updates and historical records as historical evidence, not automatically as the current state. Verify current code and configuration before relying on them.
+-
+-## 5. Environment and Verification
+-
+-Inspect the execution environment before running commands.
+-
+-- Do not assume the host Python environment is the project runtime.
+-- On the Galaxy Z Flip5 Termux deployment, the application Python environment runs inside Ubuntu through `proot-distro`.
+-- Do not execute `.venv-termux/bin/python` directly from the native Termux shell.
+-- Follow the environment-specific commands documented in `README.md`.
+-- Do not reinstall dependencies or recreate environments unless necessary.
+-
+-Verification rules:
+-
+-1. Run the smallest relevant test set first.
+-2. Run broader tests when the change affects shared components or architecture.
+-3. Run syntax, lint or CLI checks when relevant.
+-4. Inspect `git diff` and `git status` before reporting.
+-5. Report exactly what was tested, what passed and what remains unverified.
+-
+-For benchmark work:
+-
+-- Preserve baseline test cases and evaluation criteria.
+-- Change one experimental variable at a time.
+-- Record model, runtime, configuration and hardware conditions.
+-- Separate simulated results from real-device measurements.
+-- Never fabricate or extrapolate measurements as verified results.
+-
+-## 6. Implementation Workflow
+-
+-For simple tasks:
+-1. Understand the request.
+-2. Inspect relevant code.
+-3. Implement the smallest correct change.
+-4. Verify and report.
+-
+-For complex tasks:
+-1. Inspect the relevant architecture and implementation.
+-2. Identify dependencies, risks and affected modules.
+-3. Propose a concise implementation plan.
+-4. Wait for approval for architectural or safety-sensitive changes.
+-5. Implement incrementally.
+-6. Test and inspect the final diff.
+-
+-Do not turn simple tasks into lengthy planning exercises.
+-
+-## 7. Communication
+-
+-- Use Vietnamese by default.
+-- Keep explanations concise, practical and technically accurate.
+-- Use English for code, identifiers and standard technical terminology.
+-- Explain important engineering decisions and their consequences.
+-- Do not overwhelm the user with unnecessary alternatives.
+-
+-## Golden Rule
+-
+-Think deeply when necessary, but communicate concisely.
+-
+-Optimize for correctness, safety, maintainability and reproducibility — not code volume or apparent complexity.
++Use Vietnamese by default, with English for code and standard technical terms. Be concise, technically accurate, and explicit about uncertainty and verification.
+diff --git a/README.md b/README.md
+index 77d521e..326757e 100644
+--- a/README.md
++++ b/README.md
+@@ -1,22 +1,12 @@
+-# Coco local workflow harness
++# Coco local workflow
+ 
+-Đây là harness mô phỏng workflow offline của Coco: voice/text → wake-word/STT khi dùng microphone → context → router trực tiếp hoặc prompt/LLM → parse/schema/business validation → semantic audit → firmware giả lập/ACK → phản hồi/TTS.
++Coco is a local AI companion and robot software project. The current application is a **simulation harness**: commands are validated and executed by mock firmware, not physical controllers. See [project context](project_context.md), [architecture map](docs/architecture-map.md), [intended hardware design](info.md) and [communication status](communication/README.md).
+ 
+-Mã nguồn không tự điều khiển phần cứng. Mọi command phải khớp `config/coco_schema.json`, qua `core/validator.py`, rồi mới đi tới `simulation/mock_firmware.py`. Firmware giả lập trả ACK và cập nhật state; phản hồi thành công chỉ được tạo sau ACK.
++## Galaxy Z Flip5: Termux + Ubuntu proot
+ 
+-## Bộ nhớ và âm thanh của Coco
++The application Python runtime is Python 3.12 inside Ubuntu 24.04 ARM64 via `proot-distro`. `llama-server` runs as a native Termux binary. Do not invoke `.venv-termux/bin/python` directly from native Termux.
+ 
+-Coco lưu bộ nhớ local tại **`data/memory/coco.sqlite3`** (SQLite, được gitignore). Lưu tối đa 200 lượt gần nhất, giữ thông tin người dùng đã nói rõ như tên/sở thích; mỗi prompt chỉ nhận tối đa 4 lượt trong ngân sách khoảng 1.200 ký tự. Ví dụ nói `Tôi tên là An`, `Tôi thích màu xanh`, sau đó hỏi `Tôi tên gì?`, `Tôi thích gì?`; dữ liệu vẫn còn sau tải lại trang hoặc restart service. Lịch sử gần đây cũng được đưa vào chat messages để nối tiếp chủ đề. Thông tin cá nhân không liên quan được lọc khỏi prompt để hạn chế làm sai chủ đề mới.
+-
+-Trong UI, phần **Bộ nhớ của Coco** hiển thị số lượt/thông tin và nút **Xóa bộ nhớ**. Đây là bộ nhớ chung của một robot local, dùng chung giữa các tab và CLI, chưa tách nhiều người dùng. Tên/sở thích được trích bằng mẫu câu rõ; không tự tạo profile từ phỏng đoán LLM. Lịch sử không cấp quyền phát lại lệnh; trạng thái thiết bị vẫn lấy từ firmware hiện tại. Dùng `MEMORY_PATH` để đổi vị trí, hoặc `:memory:` để chạy phiên không ghi disk.
+-
+-TTS mặc định **`TTS_STYLE=cartoon`**: giọng Việt Piper đã pin + hiệu ứng pitch/formant ×1,28, tempo ×1,04 bằng FFmpeg rubberband, đọc offline. Đây là hiệu ứng giọng hoạt hình, không phải clone nhân vật hay checkpoint huấn luyện từ giọng trẻ em. Đặt `TTS_STYLE=natural` nếu muốn giọng gốc. Có mẫu nghe ở `output/voice-preview/cartoon.wav`. Cache TTS phân biệt cả style, nên không dùng nhầm audio cũ.
+-
+-UI phát tiếng robot “rè rè” nhỏ, dài khoảng 0,22–0,47 giây mỗi 5–12 giây khi nghỉ. Âm thanh dừng ngay từ khi VAD bắt đầu thu câu nói, không phát trong STT, sau wake-word, khi chờ lệnh, đang xử lý, chờ camera hoặc đang phát TTS. Chỉ trở lại sau workflow và phát giọng hoàn tất; wake-only không tự bật lại theo timeout. Có checkbox và thanh âm lượng riêng; tab ẩn sẽ im lặng. Trình duyệt có thể cần một lần chạm/nhấn phím để cho phát âm thanh. Chi tiết thiết kế/kiểm chứng và giới hạn: **[reports/context-voice-20261212.md](reports/context-voice-20261212.md)**.
+-
+-## Termux trên Galaxy Z Flip5
+-
+-Runtime Android dùng `llama-server` của Termux và Python 3.12 trong Ubuntu ARM64 qua `proot-distro` vì CTranslate2/Piper không có wheel cho Python Android trực tiếp. Từ thư mục repo:
++Initial setup from the repository root (package installation/model download shown here are setup operations):
+ 
+ ```sh
+ pkg install -y proot-distro llama-cpp
+@@ -25,165 +15,59 @@ proot-distro login ubuntu -- bash -c 'apt-get update && DEBIAN_FRONTEND=noninter
+ proot-distro login ubuntu -w "$PWD" -- /usr/bin/python3 -m venv "$PWD/.venv-termux"
+ proot-distro login ubuntu -w "$PWD" -e PATH=/usr/bin:/bin -- "$PWD/.venv-termux/bin/python" -m pip install -r requirements-simulation.txt
+ python scripts/fetch_models.py qwen3-0.6b whisper-small-config-json whisper-small-model-bin whisper-small-tokenizer-json whisper-small-vocabulary-txt piper-vi piper-vi-config yolov8n
+-sh scripts/run_termux.sh --stt-threads 4
+ ```
+ 
+-Launcher dùng Qwen3 0.6B, Whisper small int8, Piper giọng tự nhiên, YOLOv8n và router cục bộ; chỉ gửi lệnh tới firmware mô phỏng. Khi dịch vụ sẵn sàng ở `http://127.0.0.1:7860`, mở terminal khác để đo 15 WAV và transcript chuẩn:
++Start the simulation service:
+ 
+ ```sh
+-proot-distro login ubuntu -w "$PWD" -e PATH=/usr/bin:/bin -- "$PWD/.venv-termux/bin/python" scripts/benchmark_end_to_end.py --voice-only --reset-memory --output evaluation/results/termux-rerun --repeats 3
+-```
+-
+-`--reset-memory` chỉ dùng với dịch vụ benchmark riêng vì xóa bộ nhớ hội thoại trước mỗi ca. Báo cáo và artifact đo trên điện thoại: [reports/termux-e2e-20261213.md](reports/termux-e2e-20261213.md).
+-
+-## WSL trên Windows (cập nhật 2026-12-12)
+-
+-Bootstrap: `bash scripts/bootstrap_wsl.sh`. Runtime CPU-only được pin revision; model trong `deploy/models.json` có revision, kích thước và SHA-256. `requirements-simulation.txt` dùng cho WSL/Python 3.14; manifest môi trường thực tế ở `deploy/runtime-manifest.json`, `logs/requirements-wsl.txt`.
+-
+-Cấu hình mặc định trong `.env.example`:
+-
+-- **Qwen3 1.7B Q4_K_M**: hội thoại dự phòng, non-thinking, prompt cache. Command rõ được xử lý trực tiếp bằng Python; LLM dự phòng không được sinh command điều khiển.
+-- **Whisper large-v3-turbo / CTranslate2 CPU int8**, model resident, 4 threads, beam 5, hotwords và N-best rescoring bằng word language model đã huấn luyện. Chỉ chọn giữa các transcript Whisper sinh ra; giữ số, đơn vị, hướng và phủ định của phương án acoustic đầu tiên.
+-- **Piper `vi_VN-vais1000-medium`** local, model resident, cache câu lặp; vẫn giữ espeak làm backend tùy chọn.
+-- **YOLOv8n ONNX** CPU, chỉ xử lý khung hình trong phiên camera đã được mở.
+-
+-Profile: 4 physical cores, context 2048, GPU off. Cgroup giới hạn **tổng workflow và mọi process con: RAM 6 GiB, swap 0, CPU quota 400%**. Đây là giới hạn tài nguyên trên Ryzen x86-64; không giả lập Snapdragon/ARM, Android scheduler hoặc nhiệt độ Z Flip5.
+-
+-Chạy dịch vụ tạm thời (dừng bằng `systemctl --user stop coco-simulation.service`):
+-
+-```bash
+-systemd-run --user --unit=coco-simulation --working-directory="$PWD" \
+-  -p MemoryMax=6G -p MemorySwapMax=0 -p CPUQuota=400% \
+-  -p Restart=on-failure -p RestartSec=3 \
+-  .venv/bin/python scripts/phone_profile.py .venv/bin/python scripts/run_simulation.py
++sh scripts/run_termux.sh --stt-threads 4
+ ```
+ 
+-Mở **http://localhost:7860** trên Chrome/Edge Windows, cho phép microphone/webcam. Không cần USB passthrough vào WSL. Dịch vụ tạm thời cần khởi động lại sau khi WSL tắt; mẫu user service có sẵn ở `deploy/coco-simulation.service` (điều chỉnh đường dẫn nếu cần).
+-
+-1. Microphone **tự bật khi mở trang** và liên tục chờ **“cô cô”** sau mỗi lệnh. Cho phép truy cập microphone khi trình duyệt hỏi; nếu hiện yêu cầu chạm vào trang, chạm hoặc nhấn phím bất kỳ để bắt đầu nghe. Gọi **“cô cô”**, đợi phản hồi rồi nói lệnh; hoặc nói trong một câu **“cô cô, quay trái chín mươi độ”**. VAD tự ngắt sau khoảng 650 ms im lặng, tối đa 12 giây mỗi câu. Nút **Dừng nghe** đóng microphone; **Bắt đầu nghe** bật lại khi cần.
+-2. Wake-word được nhận trên transcript STT local, chưa phải acoustic keyword spotter chuyên dụng; không cần model/cloud wake-word. Khi ngủ, âm thanh không có wake-word bị bỏ qua. Camera còn mở thì nhận tiếp câu hỏi không cần gọi lại.
+-3. Muốn camera: **“cô cô, bật cam”** hoặc gọi “cô cô”, đợi, rồi nói “bật camera”. Đưa vật vào hình, hỏi **“đây là gì?”**. Python chụp snapshot detections và đóng camera trước inference; hết **30 giây** cũng tự tắt và thông báo **`Coco tat cam day`**. Gọi lại trong cùng phiên không gia hạn. `tắt camera` dừng sớm.
+-4. Thanh tiến trình thể hiện wake-word, STT, ngữ cảnh, router/prompt, LLM, output validation, semantic audit, ACK, phản hồi và TTS. Bước không cần chạy được đánh dấu bỏ qua. Mở phần chi tiết để xem prompt thực tế, JSON, tham số và thời gian từng node.
+-5. Nhập text để kiểm tra độc lập STT. Ví dụ `tiến 20 cm`, `quay trái 90 độ`, `bật đèn phòng khách`. Không nói khoảng cách/góc thì `{}` vẫn hợp lệ theo contract cũ; nói rõ số thì audit bắt buộc output khớp số, đơn vị và hướng. Mỗi lệnh giới hạn 100 cm / 180 độ.
+-
+-Tất cả command qua schema, business validation, semantic audit rồi mới tới firmware giả lập. Audit so toàn bộ command, thứ tự, phòng và tham số với grammar bảo thủ; cách nói không xác minh được phải nói lại. Không dùng model output làm ACK. YOLO nhận 80 lớp COCO, không nhận mọi đồ vật.
+-
+-Báo cáo đầy đủ, lựa chọn model, số đo và giới hạn: **[reports/khang-workflow-20261212.md](reports/khang-workflow-20261212.md)**. Báo cáo cũ `reports/model-comparison-wsl.md` giữ lại để đối chiếu lịch sử.
+-
+-Benchmark STT mới nhất: **[reports/khang1prompt-final-20261212.md](reports/khang1prompt-final-20261212.md)**, 15 WAV × 3 lượt. Turbo + decoder đạt WER chuẩn hóa trung bình **4,42%**, khớp toàn bộ từ khóa **13/15 câu**, nhận wake word 100%, p50/p95 **4,69/4,86 giây** với 4 threads. Large-v3 đầy đủ kém hơn (WER 7,93%, p50 5,93 giây). Trên máy WSL hiện tại, 8 threads cho cùng transcript, p50/p95 **3,83/3,98 giây**, nhanh hơn 18,4% về p50. Số đo loại trừ nạp model và chuẩn hóa audio, chưa phải end-to-end hay kết quả trên Z Flip5.
+-
+-Mặc định giữ 4 threads cho profile 4 lõi. Khi chạy WSL không áp dụng giới hạn 4 lõi, dùng `WHISPER_THREADS=8 .venv/bin/python scripts/run_simulation.py`. Dịch vụ đang chạy cần khởi động lại để nhận cấu hình decoder mới. Decoder được huấn luyện từ 1.231 câu grammar độc lập (`scripts/train_stt_lm.py`); chưa fine-tune trọng số acoustic vì không có tập train giọng người riêng. WER trên 5 câu đánh giá ngoài tập chỉnh cấu hình chưa cải thiện. Bộ 15 câu không chứng minh độ chính xác tổng quát 99–100%; semantic audit so với transcript cũng không phát hiện được mọi lỗi STT.
+-
+-Workflow end-to-end và UI đã được đo lại: **[reports/workflow-e2e-20261212.md](reports/workflow-e2e-20261212.md)**. Cùng một model Turbo + decoder được preload và dùng bởi microphone UI/CLI. Trên 15 WAV × 3 lượt, đầu ra cuối (intent, commands, nội dung phản hồi, ACK, WAV) tăng từ **8/15 lên 13/15** sau khi chấm cùng tiêu chí. Điểm này có tính trường hợp hỏi lại/từ chối đúng contract, không phải hoàn thành mọi yêu cầu tác động. STT WER giữ 4,42%; cải thiện nằm ở workflow. Với 8 threads trên WSL không quota, audio → WAV sẵn sàng có p50/p95 **3,84/5,14 s**, so với baseline **5,08/7,71 s**. Không gồm thu âm, VAD trình duyệt khoảng 650 ms và phát âm thanh. Còn lỗi “đèn” → “điện”, “Messi” → “Missy”.
++The launcher currently selects Qwen3 0.6B, Whisper small int8, Piper natural style, YOLOv8n, the local fast router and in-memory conversation storage. Model environment variables can override some selections. It dispatches only to simulation. The launcher’s `TTS_STYLE=natural` and `MEMORY_PATH=:memory:` override general settings; persistent SQLite memory is therefore not the Termux launcher default.
+ 
+-Giao diện hiện chạy qua transient user service **`coco-simulation-e2e.service`**, dùng `--stt-threads 8`. Dừng bằng `systemctl --user stop coco-simulation-e2e`. Service này không áp profile 4 lõi/RAM; mẫu `deploy/coco-simulation.service` vẫn giữ profile 4 threads, 6 GiB, CPUQuota=400%. Transient service không tự tồn tại sau khi WSL khởi động lại. Chạy thủ công bằng `.venv/bin/python scripts/run_simulation.py --stt-threads 8`, hoặc bỏ tham số để giữ mặc định 4 threads. Hai cách dùng chung model/decoder; số threads được giảm theo CPU affinity. Không chạy đồng thời hai launcher vì chúng dùng chung cổng.
++When the service is ready, open `http://127.0.0.1:7860` in a browser and grant microphone permission if using voice input. Say “cô cô” to pass the wake gate; it checks local STT text, not a dedicated acoustic keyword model. Camera use is request-driven and its session expires after 30 seconds. A UI/fixture test does not verify the phone’s physical camera path.
+ 
+-Tái đo toàn luồng khi UI sẵn sàng:
++For the Termux E2E measurement procedure, first start the service and use a separate terminal:
+ 
+-```bash
+-.venv/bin/python scripts/benchmark_end_to_end.py \
+-  --output evaluation/results/e2e-rerun --repeats 3
++```sh
++proot-distro login ubuntu -w "$PWD" -e PATH=/usr/bin:/bin -- "$PWD/.venv-termux/bin/python" scripts/benchmark_end_to_end.py --voice-only --reset-memory --output evaluation/results/termux-rerun --repeats 3
+ ```
+ 
+-Manifest và từng request được lưu riêng. Ca C30 dùng detector JSON fixture qua cùng graph, các ca còn lại qua HTTP. Scoring có thể chạy lại từ response đã lưu bằng `scripts/rescore_end_to_end.py RESULTS_DIR`; file gốc được giữ nguyên. Kiểm thử Chromium đã chạy microphone giả lập từ WAV, VAD/encode WAV của trang, ACK, tải và phát TTS, mở camera, nhận dạng ảnh fixture bằng YOLO thật rồi đóng camera; chưa phải phép đo microphone/webcam vật lý trên Windows.
++`--reset-memory` clears conversation state for each benchmark case; use an isolated benchmark service. See the [Termux report](reports/termux-e2e-20261213.md) and its manifests before repeating measurements. Do not overwrite original results.
+ 
+-Tái chạy benchmark STT: `.venv/bin/python -m benchmark.stt --profiles config/stt/profiles.json --output evaluation/results/stt-rerun --split all --threads 4 --repeats 3`. Artifact large-v3 có manifest tải/kiểm tra tại `evaluation/results/voice-accuracy-20261212/downloaded-models.json`; để tải lại dùng `scripts/fetch_stt_candidates.py --candidate large-v3-ct2 --manifest evaluation/results/voice-accuracy-20261212/downloaded-models.json`.
++## WSL development
+ 
+-Chạy benchmark workflow (dừng UI trước để giải phóng cổng 8080):
++WSL uses its own `.venv` and configuration; it is not the phone runtime. Bootstrap with `bash scripts/bootstrap_wsl.sh`, configure `.env` for the available pinned models as described in `.env.example`, then start the simulator, for example:
+ 
+ ```bash
+-systemd-run --user --scope --unit=coco-benchmark \
+-  -p MemoryMax=6G -p MemorySwapMax=0 -p CPUQuota=400% \
+-  .venv/bin/python scripts/phone_profile.py .venv/bin/python -m benchmark.run_matrix \
+-  --models qwen25-3b qwen3-1.7b --prompts vietnamese --repeats 3 --workflow --tts
++.venv/bin/python scripts/run_simulation.py
+ ```
+ 
+-Muốn đo khả năng LLM độc lập, đặt `FAST_ROUTER=0` và bỏ `--workflow --tts`. Không so metric của router với độ chính xác LLM. `evaluation/test_cases.json` giữ nguyên 45 câu baseline; `evaluation/workflow_extra_cases.json` có 12 câu bổ sung. Các file `voice/` chưa có transcript do người gán nên không tự tính WER giọng người. WER audio tổng hợp chỉ là phép kiểm tra nhỏ, không thay thế đánh giá trên microphone thật.
+-
+-Có mẫu `deploy/wslconfig.example` nếu cần giới hạn toàn WSL; chưa tự áp dụng vì nó ảnh hưởng mọi distro. Cgroup đã giới hạn riêng workflow.
+-
+-## Chạy kiểm tra tại máy phát triển
++For local unit checks in that environment:
+ 
+ ```bash
+-cd /home/coco/Project/Coco/Coco
+ .venv/bin/python -m pytest -q
+ ```
+ 
+-Kết quả kiểm tra mới nằm trong `reports/model-comparison-wsl.md` và `project_context.md`. Unit tests kiểm tra logic; benchmark LLM thật được lưu riêng theo manifest.
++WSL CPU, memory, audio and timing results do not establish Z Flip5 performance. The [workflow report](reports/workflow-e2e-20261212.md) and [STT report](reports/khang1prompt-final-20261212.md) retain dated results and conditions. Environment defaults are configuration-specific: `.env.example` selects `TTS_STYLE=cartoon`, while the Termux launcher explicitly selects `natural`.
+ 
+-## Cấp Ubuntu VM và bootstrap
++## CLI and audio input (configured WSL/Linux virtualenv)
+ 
+-Máy hiện tại không có cloud credentials hay VM, vì vậy repo chứa cấu hình Terraform thay vì tự tạo tài nguyên có tính phí. Cấu hình AWS mẫu dùng Ubuntu 24.04 ARM64, 4 vCPU, 8 GiB RAM, disk mã hóa 40 GiB và chỉ mở SSH từ một IPv4 `/32`. Chạy từ máy có AWS credentials:
+-
+-```bash
+-cd deploy/aws
+-terraform init
+-terraform apply \
+-  -var='ssh_public_key='"$(cat ~/.ssh/id_ed25519.pub)" \
+-  -var='ssh_cidr=YOUR.PUBLIC.IP/32'
+-terraform output -raw ssh_target
+-```
+-
+-Xác nhận có `terraform output` trước khi truyền target cho script; không commit `*.tfvars` hoặc state. Sau đó bootstrap và tải model:
+-
+-```bash
+-cd /home/syxkng/Downloads/Coco
+-.venv/bin/python scripts/deploy_ssh.py ubuntu@VM_IP --identity ~/.ssh/id_ed25519 --fetch-models
+-```
+-
+-`bootstrap_ubuntu.sh` pin revision của llama.cpp/whisper.cpp, build CPU-only với `-j2`, tạo virtualenv, ghi hardware/runtime manifest và chạy tests. `fetch_models.py` chỉ chấp nhận file GGUF/Whisper đã pin revision + kích thước + SHA-256 trong `deploy/models.json`; file tải dở bị xóa.
+-
+-VM này mô phỏng memory/CPU budget ARM64 gần điện thoại. Nó không mô phỏng chính xác Snapdragon, GPU, thermal throttling hay Android scheduler. Kết luận hiệu năng cuối cùng phải đo trên Z Flip5 thật.
+-
+-## Chạy một yêu cầu text
+-
+-Khởi động server ở terminal VM:
+-
+-```bash
+-.venv/bin/python scripts/serve_llm.py models/llm/qwen3-1.7b-q4_k_m.gguf \
+-  --threads 4 --context 2048 --port 8080
+-```
+-
+-Sau đó:
+-
+-```bash
+-LLAMA_MODEL=qwen3-1.7b .venv/bin/python main.py \
+-  --text 'Lùi lại 10 cm' --report output/last-run.json
+-```
+-
+-`main.py` ghi đúng một Coco JSON ra stdout; timing, token usage, resource sample và lỗi nằm trong report tùy chọn. Muốn TTS offline, thêm `--tts output/reply.wav`.
+-
+-WAV phải là mono 16 kHz PCM16, tối đa 30 giây:
++With the configured Python environment and model service available, `main.py` accepts text or a prerecorded mono 16 kHz PCM16 WAV (up to 30 seconds):
+ 
+ ```bash
++.venv/bin/python main.py --text 'Lùi lại 10 cm' --report output/last-run.json
+ bash scripts/normalize_audio.sh input.m4a data/audio/input.wav
+ .venv/bin/python main.py --audio data/audio/input.wav --tts output/reply.wav
+ ```
+ 
+-YOLO chỉ được đọc khi phiên camera đã mở bằng `bật camera` và transcript có yêu cầu nhìn. Dùng giao diện nhiều lượt để mở camera rồi hỏi. Dữ liệu normalized từ adapter trong `ai/vision.py` có dạng `{ "detections": [...] }`; benchmark fixture tự tạo precondition mở camera trước câu hỏi.
+-
+-## Benchmark 45 câu
+-
+-`evaluation/test_cases.json` gồm 45 câu baseline cố định: di chuyển, tham số khoảng cách/góc, smart-home, multi-command, hội thoại, truy vấn trạng thái, vision, mơ hồ và unsupported. Không sửa expected output để làm model tốt hơn.
+-
+-Chạy một model thật sau khi server sẵn sàng:
+-
+-```bash
+-LLAMA_MODEL=qwen3-1.7b .venv/bin/python -m evaluation.evaluator \
+-  --repeats 3 --server-pid "$(pgrep -n -f llama-server)"
+-```
+-
+-Chạy ma trận tuần tự, một model resident mỗi lần:
+-
+-```bash
+-.venv/bin/python -m benchmark.run_matrix --repeats 3 \
+-  --prompts plain xml xml_examples --workflow
+-```
+-
+-Mỗi result lưu manifest gồm hardware, revision, schema/prompt/test hash, server PID, latency từng request, p50/p95, JSON/schema/business validity, intent/exact-command accuracy, WER cho audio, tokens/s và peak RSS. Khi không truyền `--server-pid`, metric RAM/CPU chỉ bao phủ harness Python; benchmark production phải truyền PID của `llama-server`.
+-
+-Mục tiêu ≤1 giây LLM và ≤1,5 giây text-to-JSON là mục tiêu kiểm thử, không phải số liệu đã đạt. Không điền số liệu dự đoán vào report.
++`main.py` prints one Coco JSON object to stdout; timings, usage and resource data go to the optional report. Camera detections are used only for an explicit vision request; test fixtures do not prove physical camera integration.
+ 
+-## Giao tiếp phần cứng sau này
++## Evaluation and operational references
+ 
+-`communication/README.md` ghi tuyến mô phỏng hiện tại. UART/MQTT thật chưa bật cho đến khi schema ngoại vi và protocol firmware được chốt. Vì thế workflow có thể port sang ARM64/Termux mà không buộc thay đổi LangGraph, validator hoặc dispatcher.
++- Fixed evaluation cases: `evaluation/test_cases.json` (45 cases) and `evaluation/workflow_extra_cases.json` (12 additions). Do not alter expected outputs to improve results.
++- Evaluation and performance tools: `evaluation/`, `benchmark/`, `scripts/benchmark_*.py`. Read each manifest and report for its conditions before running.
++- Model/runtime pins: `deploy/models.json`, `deploy/runtime-lock.json`; do not change pins without review.
++- Termux launcher: `scripts/run_termux.sh`. WSL bootstrap: `scripts/bootstrap_wsl.sh`. Ubuntu bootstrap: `scripts/bootstrap_ubuntu.sh`.
++- No real UART/MQTT hardware dispatch is enabled; see [communication documentation](communication/README.md).
++- The persistent-memory, voice-style and idle-sound behavior is described in the dated [voice and memory report](reports/context-voice-20261212.md); Termux launcher overrides are documented above.
+diff --git a/communication/README.md b/communication/README.md
+index 3e8631b..72abc7c 100644
+--- a/communication/README.md
++++ b/communication/README.md
+@@ -1,3 +1,26 @@
+-Các transport thật chưa được bật. Trong mô phỏng, robot đi theo tuyến Mini-PC → STM32A;
+-nhà thông minh đi theo Mini-PC → ESP32-S3 → ESP32-C3 → STM32B.
+-UART/MQTT và protocol firmware chỉ triển khai sau khi chốt schema phần cứng.
++# Communication topology and status
++
++This note separates the route represented by the software simulation from intended physical transports. There are no documented wire formats, UART baud rates, pin assignments, checksums, MQTT topic contracts or retry/timeout rules in the current project context.
++
++## Topology
++
++| Path | Current software representation | Intended physical path | Physical status |
++|---|---|---|---|
++| Robot control | `MockFirmware` records a simulated route Mini-PC → STM32A and updates mock state | Mini-PC ↔ STM32A, proposed UART | UART dispatch is not enabled or verified |
++| Smart-home control | `MockFirmware` records Mini-PC → ESP32-S3 → ESP32-C3 → STM32B and updates mock state | Mini-PC ↔ ESP32-S3; ESP32-S3 ↔ ESP32-C3 over Wi-Fi; ESP32-C3 ↔ STM32B over UART | Wi-Fi/UART dispatch is not enabled or verified |
++| Dashboard/broker | No physical broker transport is established by the Python mock route | ESP32-S3 / ESP32-C3 ↔ MQTT broker and Node-RED | Planned; MQTT contract/integration not verified |
++| Telemetry storage | Simulated device state exists in the Python workflow | Sensor/device data to InfluxDB | Planned; integration not verified |
++
++The route recorded by mock firmware is a simulation trace, not evidence that the listed controllers communicated.
++
++## Validation and transport boundary
++
++LLM output is untrusted. The Python workflow parses and validates output, applies a semantic audit, then dispatches eligible commands to `MockFirmware`. The mock updates simulated state and returns a simulated ACK. The application does not currently perform physical UART or MQTT dispatch. Model-generated text is never a device ACK.
++
++See [docs/architecture-map.md](../docs/architecture-map.md) for the source-level software path and [info.md](../info.md) for intended controller roles.
++
++## Integration constraints
++
++Before enabling physical communication, the project needs verified controller identities and an approved device registry, command/message contract, transport framing, error handling and ACK semantics. These are not specified here. Do not invent baud rates, pins, checksums, topics, retry counts or controller behavior from the topology diagram.
++
++The STM32 identifier remains unresolved: project notes mention both STM32F103C6T8 and STM32F103C8T6. Confirm authoritative hardware evidence before firmware or protocol work.
+diff --git a/info.md b/info.md
+index 3e99b0b..ff90057 100644
+--- a/info.md
++++ b/info.md
+@@ -1,99 +1,46 @@
++# Coco hardware architecture: intended design
+ 
+-# Mô tả dự án 
+-
+-## Dự án này là gì ?
+-
+-Tôi đang thiết kế một Robot quản gia thông minh có tích hợp AI, chú robot này tên là Coco.
+-Coco dùng hệ thống AI local nên sẽ hoạt động được cả offline và online.
+-## Khả năng của Coco
+-
+-Coco sẽ quản lý các thiết bị điện của nhà thông minh, Coco có thể nghe, nó, nhìn và di chuyển. 
+-Lưu ý : coco sẽ không tự ý hoạt động mà chỉ hoạt động khi nhận lệnh của người dùng 
+-### một số ví dụ 
+-
+-1.  Ví dụ 1:
+-	 Người dùng nói : Coco tiến lên trước 5cm 
+-	 Coco phản hồi : Coco đi đây
+-	 Coco hành động : tự tiến lên trước 5cm.
+-2.  Ví dụ 2:
+-	 Người dùng nói: Mấy giờ rồi Coco 
+-	 Coco phản hồi : dạ 4 giờ 15 phút ạ 
+-	 Coco hành động : Không thực hiện hành động gì cả, chỉ trả lời dựa trên API
+-3.    Ví dụ 3:
+-	 Người dùng nói : Coco Kiểm tra độ sáng của đèn phòng khách đi 
+-     Coco phản hồi : Đèn đang sáng ở mức 75%
+-     Coco hành động : Không có hành động cơ học diễn ra, nhưng Coco sẽ tự kiểm tra hệ thống nhà thông minh để phản hồi 
+-4.    Ví dụ 4:
+-	 Người dùng nói : Coco nhìn nè, có thấy tôi đang cầm gì không ?
+-     Coco phản hồi : Bạn đang cầm 1 quả cà chua 
+-     Coco hành động : Không có hành cơ học diễn ra, nhưng coco sẽ tự kiểm tra hệ thống nhận diện hình ảnh để đưa ra phản hồi 
+-
+-## Kiến trúc phần cứng điều khiển 
+-
+-### Kiến trúc mạch điều khiển 
+-
+-Chưa bàn về các ngoại vi, phần này chỉ tập trung nói về tất cả các vi điều khiển nằm trên thân của Coco và Vi điều khiển của nhà thông minh. Ta sẽ nói chi tiết về vai trò của từng vi điều khiển luồng dữ liệu và giao thức dùng để giao tiếp với các vi điều khiển khác.
+-
+-#### Kiến trúc điều khiển nhà thông minh
+-
+-- Mạch điều khiển : STM32F103C6T8 ( tôi sẽ gọi là STM32B còn STM bên robot tôi sẽ gọi là STM32A ) được tích hợp thêm một ESP32 C3 mini thông qua UART 
+-- STM32B sẽ đọc các giá trị cảm biến gửi qua ESP, và esp gửi các dữ liệu này lên broker bằng giao thức MQTT và node-red lấy về hiển thị lên dashboard chung, các dữ liệu cũng sẽ liên tục lưu vào InfluxDB. 
+-- Khi người dùng điều khiển trên dashboard, thì cũng dữa trên giao thức Mqtt, lệnh điều khiển được gửi về ESP và truyền xuống STM32B để kiều khiển. Trạng thái của nhà sẽ được ESP32-C3 gửi chu kỳ đến ESP32-S3 trên robot, thông qua wifi. 
+-- Đặc biệt, lệnh điều khiển cũng sẽ được gửi đến từ ESP32-S3 ( lệnh điều khiển này xuất hiện như thế nào và cấu trúc như thế nào thì hãy đọc phần Giao tiếp với ESP32 - S3 của mini-PC ở phía dưới nhé ).
+-
+-#### Kiến trúc điều khiển phân cấp trên thân coco 
+-
+-Coco sẽ hoạt động với 3 mạch điều khiển nằm trên thân đó là STM32, ESP32 và Mini-PC. Ta sẽ phân tích từng vi điều khiểu riêng biệt, đặc biệt thông Mini-PC sẽ rất đáng chú ý, nó là bộ não của Coco nên hãy đọc kỹ thông tin phần này 
+-
+-##### Mini-PC 
+-- **Loại**: Mini-PC thực chất được tội chế lại từ điện thoại samsung galaxy Zflip 5, tôi gỡ bỏ các phần không cần thiết như màn hình khung vỏ. Chỉ giữ lại các phần quan trọng để phần mềm bên trong vẫn chạy được mà không cần tương tác cảm ứng. 
+-- **Nhiệm vụ**: Mini-PC chính là bộ não của hệ thống nó sẽ đảm nhận đồng thời các nhiệm vụ dưới đây theo 1 workflow hoàn chỉnh
+-	1. Speech to Text : Ta tận dụng microphone của điện thoại để thu âm, người dùng sẽ ra lệnh điều khiển hoặc hỏi đáp với Coco, khi đó micro sẽ thu âm lại câu nói của người dùng và dùng Whisper với model ggml-medium-q5_0.bin để chuyển Speech đó thành văn bản 
+-	2. Nhận diện hình ảnh : Tận dụng camera để kết nối với các mô hình pre-trained trên yolo, nhận diện và trả về output dạng json để đưa đến mô hình AI local xử lý. Lưu ý chức năng này chỉ được sử dụng khi người dùng yêu cầu, không bật camera liên tục. 
+-	3. Model AI local : Để Coco có thể chạy được offline, ta tận dụng phần cứng của z-flip 5 chạy một mô hình AI - local phù hợp. Ta sẽ cho AI vào một harness và dùng langgraph thiết kế trình tự xử lý phù hợp, ta sẽ ép transcript đọc được từ STT hoặc nhận diện hình ảnh vào khung prompt có sẵn cho mỗi trường hợp ( khung prompt này sẽ được thiết kế sau ) sau đó gọi API đến model của llama.cpp và ép structure output theo json schema được thiết kế từ trước. Lưu ý: prompt có thể có nhiều trường hợp tuy nhiên respone thì chỉ có đúng 1 định dạng duy nhất ( Chi tiết về Prompt và Respone sẽ được nhắc đến ở phần sau )
+-	4. Text to Speech : Ta sẽ tận dụng speaker của phone và thuật toán parser respone của model để làm phản hồi bằng giọng nói của Coco
+-	5. Database : ta chạy influxDB để lưu các data vào database
+-	
+- - **Giới hạn**: Output mà Model AI local đưa ra không được ngay lập tức đưa đến firmware của các vi điều khiển khác mà phải đi qua hệ thống output validation để kiểm trạ độ hợp lệ trước khi đưa xuống
+- - **Giao tiếp**:  Mini-PC chỉ có 1 đầu type-C, vì thế ta sẽ nối đầu type-C này với 1 hub có 1 đầu USB-C data, 1 đầu USB thường và 1 type-C để sạc.
+-	 - Giao tiếp với ESP32-S3:
+-		 - Giao thức : UART ( thông qua đầu USB - C data của hub ) 
+-		 - luồng 1 Mini-PC -> ESP32-S3 : ví dụ khi người dùng hỏi trạng thái của thiết bị nào đó trong nhà thông minh, thì respone sinh ra từ model sẽ được gửi xuống ESP32-S3 và ESP32-S3 sẽ gửi phản hồi này đến ESP32-C3 để mạch điều khiển bên đó xử lý và gửi ngược kết quả về 
+-		 - luồng 2 ESP32 -S3 -> Mini-PC : như đã nói ở trên, mạch điều khiển bên nhà thông xử lý và gửi ngược kết quả về, kết quả này sẽ truyền lên ESP32 - C3 và truyền đến ESP32-S3 qua wifi, khi này ESP32-S3 gửi data lên database để lưu trữ và giúp mô hình AI biết trạng thái hiện tại của nhà thông minh 
+-	- Giao tiếp với STM32A :
+-		- Giao thức UART ( thông qua đầu USB của hub )
+-		- luồng 1 Mini - PC -> STM32 : Nếu respone qua được bước output validation thì nó sẽ được gửi xuống firmware của STM32A và thuật toán sẽ parse respone ra và điều khiển theo yêu cầu
+-##### STM32A
+-- **Loại** : STM32F103C6T8
+-- **Nhiệm vụ**: Điều khiển và thu thập dữ liệu từ toàn bộ ngoại vi trên Robot, nó sẽ nhận lệnh điều khiển dạng Json được gửi xuống từ Mini-PC và parse ra thành lệnh điều khiển theo thuật toán trong firmware. 
+-- **Giới hạn** : Có khả năng gửi dữ liệu hệ thống đến mini-PC để lưu trữ, tuy nhiên Không có khả năng tự điều khiển, chỉ hoạt động theo yêu cầu gửi xuống từ mini - PC và các điều khiển của người dùng trên node-red. 
+-- **Giao tiếp**:
+-	- Giao tiếp với ESP32 : 
+-		- Giao thức : UART 
+-		- Luồng 1 STM32 -> ESP32 : STM32 sẽ giao tiếp với ESP32-S3 để gửi các thông số mà cảm biến thu thập để ESP32-S3 gửi đến node-red trên thiết bị các nhân của người dùng để người dùng nhìn một cách trực quan hơn. 
+-		- Luồng 2 ESP32 -> STM32 : người dùng sẽ điều khiển di chuyển của robot như một xe điều khiển từ xa, các dữ liệu điều khiển sẽ được nodered gửi về ESP sau đó ESP gửi đến STM, và STM sẽ hoạt động theo. 
+-		- Giao tiếp với Mini-PC :
+-			- Giao thức : UART 
+-			- Luồng 1 STM32 -> Mini-PC : STM32 cũng sẽ đồng thời gửi các dữ liệu thu thập được từ cảm biến đến Mini-PC để Mini-PC lưu trữ vào Database
+-			- Luồng 2 Mini - PC -> STM32: như đã nói ở trên rồi
+-##### ESP32-S3
+-- **Loại** : ESP32-S3 
+-- **Nhiệm vụ**: là cầu nối vận chuyển dữ liệu giữa Coco với nhà thông minh  và giữa Coco với dashboard điều khiển của người dùng
+-- **Giới hạn** : chỉ để truyền thông dữ liệu, không có khả năng quyết định hay can thiệp điều khiển gì
+-- **Giao tiếp** : Cách ESP32-S3 giao tiếp với các ngoại vi khác đều đã được đề cập ở trên nên không nhắc lại nữa, ta sẽ chỉ tìm hiểu về cách thức giao tiếp giữa ESP32-S3 vs dashboard điều khiển của người dùng 
+-	- **Lưu ý**: chức năng này muốn sử dụng phải có wifi
+-	- Giao thức : MQTT 
+-	- ESP32-S3 sẽ điều phối data từ dashboard xuống STM32A và mini-PC theo từng trường hợp khác nhau, ta sẽ gửi data lên các topic thống nhất và 1 server broker thống nhất luôn
+-	
+-	
+-
+-## Prompt và Output của model AI local trên thân Coco
+-
+-- Như đã đề cập ở trên ta sẽ có các bộ system prompt cố định ứng với từng trường hợp, sau đó ép transcript hoặc output từ hệ thống nhận dạng hình ảnh vào system prompt này. 
+-- Ta có các trường hợp system prompt sau:
+-	1. người dùng hỏi Coco thấy gì không : Khi này người dùng vật thể gì đó đến camera và hỏi coco là biết cái gì đây không, text được whisper dịch ra và đồng thời khi này model yolo sẽ phân tích và xuất ra output dạng json, ta ép cả 2 loại output này vào system prompt được thiết kế riêng cho trường hợp này và gửi đến model 
+-	2. Người dùng ra lệnh bằng giọng nói và ra lệnh điều khiển di chuyển hoặc hỏi đáp, Whisper sẽ phân tích giọng nói thành văn bản và ép văn bản vào system prompt cho trường hợp này và gửi đi. kết quả sau khi validation sẽ được gửi đến STM32A để parse và điều khiển. Các trường hợp dưới đây sẽ dùng system prompt này :
+-		1. Người dùng hỏi các câu hỏi chung chung như mấy giờ, thời tiết như nào 
+-		2. Người dùng hỏi các thông số hệ thống 
+-		3. Người dùng ra lệnh điều khiển di chuyển
+-	3. Người dùng ra lệnh bằng giọng nói và ra lệnh điều khiển nhà thông, Whisper sẽ phân tích giọng nói thành văn bản và ép văn bản vào system prompt cho trường hợp này và gửi đi, kết quả sau khi validation sẽ được gửi đến ESP32-S3 và để nó truyền qua ESP32-C3 mini ở nhà thông minh
+\ No newline at end of file
++This document records the intended controller roles and data paths. It is not evidence that a hardware feature, transport, or integration is implemented. The current application state is summarized in [project_context.md](project_context.md); simulation and transport status is in [communication/README.md](communication/README.md).
++
++## Intended system
++
++Coco is designed as a local AI companion with voice interaction, request-driven vision, robot movement and smart-home interaction. The user initiates interactions; the intended camera behavior is on demand, not continuous. The intended system is local-first and may operate offline, while some future integrations (for example a broker or external information API) would require connectivity.
++
++### Planned controllers and responsibilities
++
++- **Mini-PC — Samsung Galaxy Z Flip5:** intended high-level coordinator for input, STT, local AI workflow, output validation, response/TTS and system state. It is not intended to pass raw model output directly to a controller.
++- **STM32A:** intended low-level controller for robot peripherals and movement. It should execute only commands authorized by the higher-level workflow and report sensor/device state.
++- **ESP32-S3:** intended robot communication gateway between the Mini-PC, robot controller, smart-home node and user dashboard. Its role is transport, not independent command decision-making.
++- **ESP32-C3:** intended smart-home communication node between ESP32-S3, STM32B and the MQTT/broker side.
++- **STM32B:** intended low-level smart-home controller for sensors and devices.
++
++The proposed hardware paths are summarized below; none is asserted as a verified physical link:
++
++```text
++Robot:       Mini-PC ↔ STM32A
++             Mini-PC ↔ ESP32-S3 ↔ ESP32-C3 ↔ STM32B : Smart home
++Dashboard:   ESP32-S3 ↔ MQTT broker / Node-RED (planned)
++Storage:     sensor/device data → InfluxDB (planned)
++```
++
++The design notes describe UART between Mini-PC and controllers, UART between ESP32-C3 and STM32B, and Wi-Fi between ESP32-S3 and ESP32-C3. MQTT is proposed for broker/dashboard connectivity. They do not specify a settled framing format, baud rate, pinout, checksum, retry policy or message schema.
++
++## Intended Mini-PC workflow
++
++The original design calls for microphone input and Whisper STT, optional YOLO-based vision only when requested, a local model workflow, validated structured output, optional TTS and later storage/integration services. The exact original Whisper model (`ggml-medium-q5_0.bin`), prompts and database details are historical design notes, not the current launcher configuration.
++
++Any command that may affect hardware must be parsed and validated before dispatch. Controller responsibilities remain separate from AI decision-making. A controller must not treat arbitrary model text as an authorized command.
++
++## Implemented and simulated state
++
++The current Python workflow is simulation-first. Text or prerecorded WAV can enter the workflow; it can perform STT, local routing or LLM inference, parsing, schema/business validation and semantic audit. Eligible commands go to mock firmware and produce simulated state changes/ACKs. The Termux launcher uses local models, request-driven vision components and Piper TTS according to its configuration. See [project_context.md](project_context.md) and [README.md](README.md) for the dated verification snapshot and environment-specific defaults.
++
++Physical UART/MQTT dispatch, verified controller firmware behavior, physical microphone/camera behavior, Node-RED and InfluxDB integration must not be inferred from this simulation or from this intended design.
++
++## Unresolved hardware identity
++
++The design notes identify STM32B as **STM32F103C6T8** and STM32A as **STM32F103C6T8**. Another project reference names **STM32F103C8T6**. This inconsistency remains unresolved. Verify the actual board markings and authoritative hardware records before changing firmware, pin assignments, memory assumptions or protocol definitions.
++
++## Design history
++
++The original proposal includes dashboard control, sensor telemetry, MQTT topics, InfluxDB persistence and device-state context for the AI. These are planned capabilities, not current implementation claims. Protocol details and hardware decisions must be recorded only after they are verified and approved.
+diff --git a/project_context.md b/project_context.md
+index ee02f4a..21f7cfd 100644
+--- a/project_context.md
++++ b/project_context.md
+@@ -1,148 +1,46 @@
+-
+ # Coco — Project Context
+ 
+ Last updated: 2026-12-14
+ 
+-## 1. Project Overview
+-
+-Coco is a local AI-powered companion and IoT robot.
+-
+-The Galaxy Z Flip5 is repurposed as the robot's Mini-PC and AI brain. It runs the local AI workflow, processes user requests, coordinates device operations and provides voice interaction.
+-
+-Primary goals:
+-- Vietnamese voice interaction.
+-- Local LLM-based conversation and intent understanding.
+-- Robot movement and smart-home command processing.
+-- Request-driven visual recognition.
+-- Local memory and device-state awareness.
+-- Safe, validated communication with embedded controllers.
+-
+-The current software workflow is simulation-first. Do not interpret the intended hardware architecture as proof that physical hardware control is implemented.
+-
+-## 2. System Architecture
+-
+-### 2.1. Intended hardware architecture
+-
+-- Mini-PC: Samsung Galaxy Z Flip5, Android ARM64.
+-- STM32A: robot low-level controller.
+-- ESP32-S3: robot communication and IoT gateway.
+-- ESP32-C3: smart-home communication node.
+-- STM32B: smart-home low-level controller.
+-
+-Intended communication:
+-- Mini-PC ↔ STM32A: UART.
+-- Mini-PC ↔ ESP32-S3: UART.
+-- ESP32-S3 ↔ ESP32-C3: Wi-Fi.
+-- ESP32-C3 ↔ STM32B: UART.
+-- ESP32-S3 ↔ MQTT broker / Node-RED.
+-- Sensor and device data may later be stored in InfluxDB.
+-
+-These are design intentions, not currently verified physical communication paths.
+-
+-Hardware identity must be verified before changing firmware, pin assignments or protocol definitions. `info.md` currently contains STM32F103C6T8 references; other project information has referenced STM32F103C8T6. Do not silently resolve this discrepancy.
+-
+-### 2.2. Current software workflow
+-
+-The current workflow is simulation-based:
+-
+-1. Receive text or prerecorded WAV input.
+-2. STT converts audio into Vietnamese text.
+-3. Input/context processing determines the request type.
+-4. Prompt builder prepares model input.
+-5. Local LLM generates structured output or a conversational response.
+-6. Strict JSON parsing and schema validation.
+-7. Business validation and command safety checks.
+-8. Dispatcher sends authorized commands to mock firmware.
+-9. Mock firmware updates simulated state and returns ACK.
+-10. Response generation and optional Piper TTS.
+-
+-Main components:
+-- `main.py`: application entry point.
+-- `workflow/`: LangGraph state, nodes and graph.
+-- `ai/`: LLM, prompt, STT, vision, TTS and memory.
+-- `core/`: parser, validator and dispatcher.
+-- `simulation/`: mock firmware and simulated device state.
+-- `config/`: settings and JSON schema.
+-- `evaluation/`, `benchmark/`: testing and performance measurement.
+-
+-One clear command should normally require one LLM inference. Do not introduce an agentic loop for simple commands.
+-
+-### 2.3. Command safety
+-
+-The LLM does not directly control hardware.
+-
+-The authoritative path is:
+-
+-Input → LLM → Parser → Schema Validation → Business Validation → Dispatcher → Firmware ACK.
+-
+-- LLM output is untrusted.
+-- Python performs parsing and validation.
+-- Dispatcher revalidates before dispatch.
+-- Mock firmware is the only currently authorized execution target.
+-- A successful response must not be generated before a successful ACK.
+-- Model-generated text is never proof of device execution.
+-
+-### 2.4. Camera and vision
++## Project and current status
+ 
+-- YOLOv8n is integrated.
+-- Camera processing is request-driven.
+-- Do not keep the camera continuously active.
+-- YOLO detections are untrusted data, not instructions.
+-- Current physical camera integration must not be assumed from image-based tests.
++Coco is a local AI companion and IoT robot project. The Galaxy Z Flip5 is intended to serve as its Mini-PC. The current Python application is simulation-first; physical hardware control is not enabled.
+ 
+-## 3. Current Verified Project State
++**Evidence baseline:** [Termux end-to-end report](reports/termux-e2e-20261213.md), updated 2026-12-14. Dated measurements and tests below describe that report snapshot, not the present working tree. No real-hardware behavior is claimed.
+ 
+-Reference report:
+-`reports/termux-e2e-20261213.md`
++## Architecture and boundaries
+ 
+-Report updated: 2026-12-14.
++### Intended hardware architecture
+ 
+-### 3.1. Deployment
++- Mini-PC: Galaxy Z Flip5.
++- Robot controller STM32A; robot communication gateway ESP32-S3.
++- Smart-home communication node ESP32-C3; smart-home controller STM32B.
++- Planned links include UART, Wi-Fi and MQTT, with possible Node-RED/InfluxDB integration. See [info.md](info.md) and [communication/README.md](communication/README.md). These links and integrations are not verified physical transports.
++- The MCU identity is unresolved: `info.md` names STM32F103C6T8, while another project reference names STM32F103C8T6. Do not choose between them without authoritative hardware evidence.
+ 
+-Verified on Samsung Galaxy Z Flip5:
++### Implemented and simulated software
+ 
+-- Android ARM64 with native Termux.
+-- Ubuntu 24.04 through `proot-distro`.
+-- Python 3.12 inside Ubuntu proot.
+-- Python virtual environment: `.venv-termux`.
+-- Native Termux `llama-server`.
+-- STT using faster-whisper / CTranslate2.
+-- Piper TTS.
+-- YOLOv8n.
+-- End-to-end HTTP voice smoke test.
+-- Simulated workflow and ACK.
+-- Generated WAV TTS output.
++The workflow accepts text or prerecorded WAV, builds context, routes locally or calls the LLM, parses and validates structured output, performs a semantic audit, dispatches eligible commands to `MockFirmware`, then prepares a response and optional Piper TTS. `workflow/graph.py` and `workflow/nodes.py` define the orchestration. The mock firmware updates simulated state and returns simulated ACKs; this is not MCU execution.
+ 
+-Launcher:
+-`scripts/run_termux.sh`
++`main.py` is a CLI entry point. `scripts/run_simulation.py` starts the local web simulator and its selected model services. The UI and CLI use the Python workflow. A navigation map is in [docs/architecture-map.md](docs/architecture-map.md).
+ 
+-The launcher currently defaults to:
+-- Qwen3 0.6B.
+-- Whisper small.
+-- Piper natural style.
+-- YOLOv8n.
+-- Local fast router.
+-- In-memory conversation storage.
++### Safety boundary
+ 
+-Environment variables can override model settings.
++LLM output is untrusted. It must pass strict parsing, schema and business validation, then semantic audit. The dispatcher validates again before sending commands to the mock firmware. Successful user-facing command completion depends on simulated execution results; model text is never an ACK. Camera use is request-driven; detections are evidence, not instructions. Do not introduce direct model-to-hardware control or assume a physical camera/transport from fixtures or simulation.
+ 
+-Do not assume the benchmark configuration and launcher defaults are identical.
++## Verified snapshot and environment
+ 
+-### 3.2. Test verification
++The referenced Termux report records verification on a Samsung Galaxy Z Flip5: Android ARM64 with native Termux, Ubuntu 24.04 via `proot-distro`, Python 3.12 and `.venv-termux` inside Ubuntu, native Termux `llama-server`, faster-whisper/CTranslate2, Piper and YOLOv8n. It records an HTTP voice smoke test, simulated workflow/ACK and generated TTS WAV. Physical UART/MQTT, microphone and camera integration are not established by those results.
+ 
+-The latest report records:
++The report records 121 tests passed, Python compilation passed and `git diff --check` passed at its snapshot. Re-run relevant checks after code changes; these results do not attest to the current tree.
+ 
+-- 121 tests passed.
+-- Python compilation passed.
+-- `git diff --check` passed.
++Termux launcher: `scripts/run_termux.sh`. Its recorded defaults are Qwen3 0.6B, Whisper small, Piper natural, YOLOv8n, local fast router and in-memory conversation storage. Benchmark settings may differ. The launcher enters Ubuntu through `proot-distro`; do not run `.venv-termux/bin/python` from native Termux.
+ 
+-These are results at the report snapshot, not a guarantee that the current working tree still passes.
++The Python memory implementation supports SQLite at `data/memory/coco.sqlite3` by default (overridable with `MEMORY_PATH`), retains up to 200 turns, and limits prompt history to four recent turns/about 1,200 characters. It does not authorize replay of stored commands. The Termux launcher sets `MEMORY_PATH=:memory:`, so persistent SQLite memory is not active through that launcher by default. See the [voice and memory report](reports/context-voice-20261212.md) for the UI behavior and dated details.
+ 
+-Run tests again after relevant code changes.
++## Benchmark evidence
+ 
+-### 3.3. Benchmark results
+-
+-The following results were measured on the actual Galaxy Z Flip5.
++The referenced report records these Galaxy Z Flip5 measurements:
+ 
+ | Configuration | Workflow accuracy | Normalized WER | E2E p50 / p95 |
+ |---|---:|---:|---:|
+@@ -150,238 +48,31 @@ The following results were measured on the actual Galaxy Z Flip5.
+ | Whisper Turbo + decoder LM + Qwen3 0.6B | 13/15 | 4.42% | 24.64 / 31.29 s |
+ | Reference transcript + Qwen3 0.6B | 14/15 | — | 62 ms / 4.60 s |
+ 
+-Turbo E2E configuration:
+-- Critical terms: 13/15.
+-- Wake recall: 15/15.
+-- Valid ACK: 100%.
+-- Valid TTS WAV: 100%.
+-- Three LLM calls over 45 requests.
+-- No runtime request errors.
+-
+-STT-only benchmark:
+-- Turbo greedy: normalized WER 5.99%.
+-- Turbo + decoder LM: normalized WER 4.42%.
+-- Decoder LM improved keyword recognition but increased processing time.
+-
+-These measurements have different execution conditions. Do not treat STT-only and E2E results as a direct A/B comparison.
+-
+-The corpus contains only 15 WAV samples. These metrics do not establish general Vietnamese speech accuracy.
+-
+-### 3.4. Benchmark artifacts
+-
+-Original artifacts are preserved in:
+-
+-- `evaluation/results/termux-small-20261213/`
+-- `evaluation/results/termux-turbo-20261213/`
+-- `evaluation/results/termux-turbo-reference-20261214/`
+-- `evaluation/results/termux-stt-8threads-20261214/`
+-
+-Read the report and manifests before repeating an existing experiment.
+-
+-Never overwrite original benchmark evidence.
+-
+-## 4. Technical Decisions
+-
+-1. Use one LLM inference for clear single commands.
+-2. Python owns parsing, schema validation, business validation, dispatch and ACK handling.
+-3. Keep one structured output contract across model and prompt variants.
+-4. Do not select models based only on parameter count.
+-5. Compare models using equivalent test sets and controlled runtime configurations.
+-6. Measure p50 and p95, not only average latency.
+-7. Benchmark STT and LLM semantic understanding separately.
+-8. Separate STT errors, semantic errors and command-safety errors.
+-9. Camera is request-driven.
+-10. Physical UART/MQTT execution remains disabled.
+-11. ARM VM and WSL results cannot replace real Z Flip5 benchmarks.
+-12. Only report measurements supported by actual artifacts and manifests.
+-
+-Model selection is not final. Qwen3 0.6B is the current Termux launcher default. Qwen3 1.7B has been downloaded and tested experimentally, but its targeted benchmark was not completed.
+-
+-## 5. Runtime & Development Environment
+-
+-### 5.1. Termux and Ubuntu proot
+-
+-- Native Termux provides `llama-server`.
+-- Ubuntu 24.04 proot provides Python and Python dependencies.
+-- `.venv-termux` belongs to the Ubuntu proot environment.
+-
+-Important:
+-Do not execute `.venv-termux/bin/python` directly from the native Termux shell.
+-
+-Use:
+-
+-`proot-distro login ubuntu ...`
+-
+-Launcher:
+-
+-`sh scripts/run_termux.sh`
+-
+-The launcher uses the current repository path and native Termux `llama-server`.
+-
+-### 5.2. Model and runtime configuration
+-
+-Current launcher defaults:
+-- LLM: Qwen3 0.6B.
+-- STT: Whisper small.
+-- TTS: Piper natural.
+-- Vision: YOLOv8n.
+-- Fast router: enabled.
+-- Memory: `:memory:`.
+-
+-The benchmark report also contains a separate Whisper Turbo + decoder LM configuration. Do not confuse the benchmark configuration with launcher defaults.
+-
+-### 5.3. Conversation memory
+-
+-Implemented:
+-- `ai/conversation_memory.py`
+-- `workflow/graph.py`
+-- SQLite storage support.
+-- Default database path: `data/memory/coco.sqlite3`.
+-- Configurable through `MEMORY_PATH`.
+-
+-However:
+-`scripts/run_termux.sh` explicitly sets `MEMORY_PATH=:memory:`.
+-
+-Therefore, the current Termux launcher does not provide persistent SQLite conversation memory unless this setting is changed.
+-
+-README documentation describes persistent memory behavior, but this must not be assumed active in the current launcher.
+-
+-## 6. Known Issues & Limitations
+-
+-### 6.1. Speech recognition
+-
+-- Vietnamese words such as "đèn" and "điện" may be confused.
+-- Proper names such as Messi may be misrecognized.
+-- Decoder LM improves normalized WER but adds processing time.
+-- More Vietnamese speech data is needed.
+-
+-### 6.2. LLM understanding
+-
+-- Qwen3 0.6B failed the Messi semantic question even with the correct reference transcript.
+-- This is an LLM understanding/response issue, not an STT issue.
+-- Qwen3 1.7B targeted experiment was interrupted before completion.
+-
+-### 6.3. Performance
+-
+-- STT is the main latency bottleneck in the reported Turbo E2E configuration.
+-- CPU thermal throttling may affect sustained performance.
+-- Temperature, CPU frequency, thread count and latency should be recorded together.
+-- Do not attribute all performance differences to model architecture without controlled experiments.
+-
+-### 6.4. Hardware and integration
+-
+-Not currently enabled or fully verified:
+-
+-- Physical UART framing and checksum.
+-- ACK timeout, retry and idempotency.
+-- MQTT topic contract.
+-- Real hardware dispatch.
+-- Full device registry for physical devices.
+-- Production process supervision.
+-- Physical microphone pipeline.
+-- Physical camera pipeline.
+-- Full Node-RED and InfluxDB integration.
+-
+-The current software workflow remains simulation-first.
+-
+-## 7. Active Tasks
+-
+-Priority order based on the latest Termux report:
+-
+-### T1 — Complete Qwen3 1.7B targeted evaluation
+-
+-- Check llama-server health.
+-- Check workflow API health.
+-- Run the Messi reference-transcript case.
+-- Measure cold-start and warm inference separately.
+-- Do not repeat the full 15-case benchmark unnecessarily.
+-
+-### T2 — Improve STT performance
+-
+-- Compare greedy and decoder LM configurations.
+-- Compare 4 and 8 threads under controlled thermal conditions.
+-- Record temperature, CPU frequency and resource usage.
+-- Focus first on failed phrases and critical terms.
+-
+-### T3 — Improve Vietnamese recognition
+-
+-Expand the test corpus for:
+-- Proper names.
+-- Ambiguous Vietnamese words.
+-- Numbers and units.
+-- Directions and movement commands.
+-- Smart-home commands.
+-
+-Use hotwords or grammar carefully. Do not automatically rewrite uncertain transcripts into potentially unsafe commands.
+-
+-### T4 — Improve evaluation methodology
+-
+-Separate:
+-- STT accuracy.
+-- Semantic understanding.
+-- Command correctness.
+-- Command safety.
+-- ACK correctness.
+-- TTS validity.
+-- End-to-end latency.
+-
+-Keep the original benchmark cases and expected outputs intact.
+-
+-### T5 — Hardware integration, later phase
+-
+-Only after explicit approval:
+-- Confirm MCU identities and device registry.
+-- Define command IDs and hardware schema.
+-- Design UART framing, checksum, ACK, timeout and retry.
+-- Define MQTT topics and offline behavior.
+-- Write integration tests before enabling physical transports.
+-
+-Do not enable hardware execution as part of ordinary software optimization.
+-
+-## 8. Critical Constraints
+-
+-Follow `AGENTS.md` as the primary source of Codex operating rules.
+-
+-Additional project constraints:
+-
+-- Do not rename Coco or silently change its intended architecture.
+-- Do not change schema version, enum, parameter limits or validation rules without approval.
+-- Do not remove tests or alter expected outputs to improve benchmark scores.
+-- Do not silently change model, quantization, context, threads or pinned runtime revisions.
+-- Do not enable physical UART/MQTT execution.
+-- Do not upload personal audio or project data to external services without authorization.
+-- Do not create paid cloud resources without explicit approval.
+-- Do not commit, push, reset, clean or delete project artifacts without explicit authorization.
+-- Do not expose credentials, private keys or environment secrets.
+-- Do not weaken safety validation to improve latency.
+-- If a new request conflicts with an established safety decision, stop and ask before modifying code.
+-
+-## 9. Session Handoff
+-
+-At the beginning of a new session:
+-
+-1. Run `git status --short`.
+-2. Read this file.
+-3. Read `AGENTS.md`.
+-4. Read only the relevant module documentation.
+-5. Inspect current code before proposing changes.
+-6. Check existing benchmark artifacts before rerunning experiments.
+-
+-For Python commands on the phone, use the Ubuntu proot environment.
++The Turbo E2E snapshot also records critical terms 13/15, wake recall 15/15, valid ACK and TTS WAV 100%, three LLM calls over 45 requests, and no runtime request errors. STT-only Turbo greedy WER was 5.99%; Turbo plus decoder LM WER was 4.42% with increased processing time. Conditions differ, so these are not a direct E2E A/B comparison. The corpus has 15 WAV samples and does not establish general Vietnamese accuracy.
+ 
+-Example test command from the Termux repository root:
++Original artifacts are preserved under `evaluation/results/termux-small-20261213/`, `termux-turbo-20261213/`, `termux-turbo-reference-20261214/` and `termux-stt-8threads-20261214/`. Read their manifests and report before repeating experiments; never overwrite original evidence.
+ 
+-`proot-distro login ubuntu -w "$PWD" -e PATH=/usr/bin:/bin -- "$PWD/.venv-termux/bin/python" -m pytest -q`
++## Decisions, limitations and active work
+ 
+-After changes:
+-- Run the smallest relevant test first.
+-- Run the full test suite for workflow, validator, schema or benchmark changes.
+-- Run `git diff --check`.
+-- Report actual test results.
+-- Update this file only when the verified project state changes.
+-- Preserve all uncommitted work and historical benchmark artifacts.
++- Use one LLM inference for a clear single command; do not add an agentic loop for simple commands.
++- Python owns parsing, schema/business validation, dispatch and ACK handling. Keep one structured output contract.
++- Camera remains request-driven. Physical UART/MQTT stays disabled.
++- Compare models on equivalent cases/configurations; report p50/p95 and separate STT, semantics, safety, ACK, TTS and end-to-end metrics. Do not change baseline cases or extrapolate measurements.
++- Model selection is not final. Qwen3 0.6B is the Termux launcher default; a targeted Qwen3 1.7B evaluation was not completed.
++- Reported STT confusions include “đèn/điện” and “Messi/Missy”. The 0.6B model failed the Messi semantic question even with a reference transcript. STT is the main latency bottleneck in the cited Turbo E2E run; thermal conditions can affect results.
++- Physical UART framing/checksum, ACK timeout/retry/idempotency, MQTT topic contract, physical device registry, real dispatch, production supervision, physical mic/camera and full Node-RED/InfluxDB integration are unverified or not enabled.
+ 
+-Repository root in the current Termux environment:
++Active tasks from the report:
++1. Complete only the targeted Qwen3 1.7B Messi reference-transcript evaluation; measure cold and warm inference separately.
++2. Compare STT decoder/thread settings under recorded thermal conditions; focus on failed phrases.
++3. Expand Vietnamese evaluation for names, ambiguous words, numbers, directions and device commands without rewriting uncertain transcripts into commands.
++4. Keep STT, semantic correctness, command safety, ACK, TTS and latency metrics separate; preserve baselines.
++5. Treat hardware integration as a later, explicitly approved phase. First verify MCU identity and device registry, then define protocols and tests before enabling transports.
+ 
+-`$HOME/Coco`
++## Session handoff
+ 
++1. Run `git status --short` and preserve existing work.
++2. Read this context, then only the relevant README section, architecture/communication note, source modules and targeted tests.
++3. Check report/manifests before repeating a benchmark.
++4. Use environment-correct commands from [README.md](README.md). On the phone, run Python via `proot-distro login ubuntu`; never invoke `.venv-termux/bin/python` directly in native Termux.
++5. Run the smallest relevant verification. After changes inspect `git diff`, `git diff --check` and `git status --short`; report what actually ran.
