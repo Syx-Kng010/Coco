@@ -14,6 +14,28 @@ TTS mặc định **`TTS_STYLE=cartoon`**: giọng Việt Piper đã pin + hiệ
 
 UI phát tiếng robot “rè rè” nhỏ, dài khoảng 0,22–0,47 giây mỗi 5–12 giây khi nghỉ. Âm thanh dừng ngay từ khi VAD bắt đầu thu câu nói, không phát trong STT, sau wake-word, khi chờ lệnh, đang xử lý, chờ camera hoặc đang phát TTS. Chỉ trở lại sau workflow và phát giọng hoàn tất; wake-only không tự bật lại theo timeout. Có checkbox và thanh âm lượng riêng; tab ẩn sẽ im lặng. Trình duyệt có thể cần một lần chạm/nhấn phím để cho phát âm thanh. Chi tiết thiết kế/kiểm chứng và giới hạn: **[reports/context-voice-20261212.md](reports/context-voice-20261212.md)**.
 
+## Termux trên Galaxy Z Flip5
+
+Runtime Android dùng `llama-server` của Termux và Python 3.12 trong Ubuntu ARM64 qua `proot-distro` vì CTranslate2/Piper không có wheel cho Python Android trực tiếp. Từ thư mục repo:
+
+```sh
+pkg install -y proot-distro llama-cpp
+proot-distro install ubuntu:24.04
+proot-distro login ubuntu -- bash -c 'apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends python3 python3-venv python3-pip ffmpeg espeak-ng libgomp1 libsndfile1 git ca-certificates'
+proot-distro login ubuntu -w "$PWD" -- /usr/bin/python3 -m venv "$PWD/.venv-termux"
+proot-distro login ubuntu -w "$PWD" -e PATH=/usr/bin:/bin -- "$PWD/.venv-termux/bin/python" -m pip install -r requirements-simulation.txt
+python scripts/fetch_models.py qwen3-0.6b whisper-small-config-json whisper-small-model-bin whisper-small-tokenizer-json whisper-small-vocabulary-txt piper-vi piper-vi-config yolov8n
+sh scripts/run_termux.sh --stt-threads 4
+```
+
+Launcher dùng Qwen3 0.6B, Whisper small int8, Piper giọng tự nhiên, YOLOv8n và router cục bộ; chỉ gửi lệnh tới firmware mô phỏng. Khi dịch vụ sẵn sàng ở `http://127.0.0.1:7860`, mở terminal khác để đo 15 WAV và transcript chuẩn:
+
+```sh
+proot-distro login ubuntu -w "$PWD" -e PATH=/usr/bin:/bin -- "$PWD/.venv-termux/bin/python" scripts/benchmark_end_to_end.py --voice-only --reset-memory --output evaluation/results/termux-rerun --repeats 3
+```
+
+`--reset-memory` chỉ dùng với dịch vụ benchmark riêng vì xóa bộ nhớ hội thoại trước mỗi ca. Báo cáo và artifact đo trên điện thoại: [reports/termux-e2e-20261213.md](reports/termux-e2e-20261213.md).
+
 ## WSL trên Windows (cập nhật 2026-12-12)
 
 Bootstrap: `bash scripts/bootstrap_wsl.sh`. Runtime CPU-only được pin revision; model trong `deploy/models.json` có revision, kích thước và SHA-256. `requirements-simulation.txt` dùng cho WSL/Python 3.14; manifest môi trường thực tế ở `deploy/runtime-manifest.json`, `logs/requirements-wsl.txt`.

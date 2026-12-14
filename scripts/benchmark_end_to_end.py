@@ -16,9 +16,9 @@ import httpx
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from benchmark.stt import load_cases
+from benchmark.stt import canonical, critical_terms, load_cases
 from benchmark.performance import hardware_info
-from evaluation.metrics import percentile
+from evaluation.metrics import percentile, word_error_rate
 
 
 def response_correct(case, response):
@@ -34,9 +34,15 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--repeats', type=int, default=3)
     parser.add_argument('--text-only', action='store_true')
+    parser.add_argument('--voice-only', action='store_true', help='Run only the annotated voice_new clips')
+    parser.add_argument('--reference-only', action='store_true', help='Run only exact voice_new transcripts as text')
+    parser.add_argument('--reset-memory', action='store_true',
+                        help='Clear simulator memory before each independent case')
     args = parser.parse_args()
     if args.repeats < 1:
         parser.error('--repeats must be positive')
+    if sum((args.text_only, args.voice_only, args.reference_only)) > 1:
+        parser.error('Choose at most one case filter')
     args.output.mkdir(parents=True, exist_ok=False)
     expectations = {row['id']:row for row in json.loads((ROOT/'evaluation/voice_workflow_cases.json').read_text())}
     voice = [{**case,**expectations[case['id']], 'kind':'voice'} for case in load_cases(ROOT/'voice_new')]
@@ -44,6 +50,11 @@ def main():
             for case in json.loads((ROOT/'evaluation'/name).read_text())]
     # Also test exact reference text separately to locate acoustic vs workflow errors.
     text += [{**case,'id':f"V{case['id']:02}",'transcript':case['reference'],'kind':'reference_text'} for case in voice]
+    if args.voice_only:
+        text = []
+    elif args.reference_only:
+        text = [case for case in text if case['kind']=='reference_text']
+    cases = text if args.text_only or args.reference_only else text + voice
     rows=[]
     with httpx.Client(base_url=args.base_url,timeout=180) as client:
         def get(path):
@@ -63,15 +74,17 @@ def main():
                ROOT/'config/settings.py',ROOT/'config/stt/command-lm.json',ROOT/'evaluation/voice_workflow_cases.json',
                ROOT/'evaluation/test_cases.json',ROOT/'evaluation/workflow_extra_cases.json',Path(__file__)]
         manifest={'status':get('/api/status'),'harness_hardware':hardware_info(),
-                  'cases':text+([] if args.text_only else voice),'repeats':args.repeats,
+                  'cases':cases,'repeats':args.repeats,'reset_memory':args.reset_memory,
                   'hashes':{str(p.relative_to(ROOT)):hashlib.sha256(p.read_bytes()).hexdigest() for p in files},
                   'note':'HTTP upload -> generated WAV available; excludes recording duration, browser VAD delay and playback. '
                          'Voice camera requests use no image: expected to request explicit activation, never invent objects. '
                          'Mixed target batches remain clarification under the existing schema. 15 recordings, not 45 independent samples.'}
         (args.output/'manifest.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2))
-        for case in text+([] if args.text_only else voice):
+        for case in cases:
             for repeat in range(args.repeats):
                 post('/api/camera/stop',json={})
+                if args.reset_memory:
+                    post('/api/memory/clear',json={})
                 start=time.perf_counter()
                 gate=None
                 fixture=bool(case.get('detections'))
@@ -121,6 +134,13 @@ def main():
                      'contract_correct':contract,'response_correct':content,'tts_valid':tts_valid,'ack_valid':ack,
                      'correct':contract and content and tts_valid and ack and not (result or {}).get('error'),
                      'latency_ms':elapsed,'voice':gate,'result':result}
+                if case['kind']=='voice':
+                    heard=gate.get('transcript','') if gate else ''
+                    row.update(heard_transcript=heard,
+                        raw_wer=word_error_rate(case['reference'],heard),
+                        canonical_wer=word_error_rate(canonical(case['reference']),canonical(heard)),
+                        critical_terms_exact=critical_terms(case['reference'])==critical_terms(heard),
+                        wake_detected=bool(gate and gate.get('wake_detected')))
                 rows.append(row)
                 (args.output/'requests.json').write_text(json.dumps(rows,ensure_ascii=False,indent=2))
                 print(case['kind'],case['id'],repeat,row['correct'],f'{elapsed:.0f}ms',response,flush=True)
@@ -133,6 +153,13 @@ def main():
                 'p50_ms':percentile([row['latency_ms'] for row in selected],.5),
                 'p95_ms':percentile([row['latency_ms'] for row in selected],.95),
                 'llm_calls':sum((row['result'] or {}).get('attempts',0) for row in selected)}
+            if kind=='voice':
+                summary[kind].update(raw_mean_wer=sum(row['raw_wer'] for row in selected)/len(selected),
+                    canonical_mean_wer=sum(row['canonical_wer'] for row in selected)/len(selected),
+                    critical_terms_exact=sum(row['critical_terms_exact'] for row in selected)/len(selected),
+                    wake_recall=sum(row['wake_detected'] for row in selected)/len(selected),
+                    stt_p50_ms=percentile([row['voice']['stt_ms'] for row in selected if row['voice']],.5),
+                    stt_p95_ms=percentile([row['voice']['stt_ms'] for row in selected if row['voice']],.95))
         (args.output/'summary.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2))
         print(json.dumps(summary),flush=True)
 

@@ -13,7 +13,9 @@ def main():
     parser.add_argument("--context", type=int, default=2048)
     parser.add_argument("--port", type=int, default=8080)
     parser.add_argument("--alias", default="local-model")
-    parser.add_argument("--binary", type=Path, default=ROOT / ".runtime/llama.cpp/build/bin/llama-server")
+    parser.add_argument("--binary", type=Path,
+                        default=Path(os.environ.get("LLAMA_SERVER_BIN",
+                            str(ROOT / ".runtime/llama.cpp/build/bin/llama-server"))))
     args = parser.parse_args()
     if args.threads < 1 or args.context < 1 or not args.model.is_file():
         parser.error("Need a model file and positive resource settings")
