@@ -1,0 +1,29 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "rtk hook codex"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "codegraph prompt-hook",
+            "commandWindows": "codegraph.cmd prompt-hook",
+            "timeout": 60,
+            "statusMessage": "Checking CodeGraph",
+            "additionalContextLimit": 10000
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -34,3 +34,11 @@ Use the environment-specific commands in `README.md`. On Galaxy Z Flip5 Termux, 
 ## Communication
 
 Use Vietnamese by default, with English for code and standard technical terms. Be concise, technically accurate, and explicit about uncertainty and verification.
+
+@RTK.md
+
+<!-- CODEGRAPH_START -->
+## CodeGraph
+
+For symbol, caller/callee, dependency and impact questions in an indexed project, use CodeGraph where helpful. Follow the architecture-map-first, exact-text `rg`, source-inspection and related-test guidance above; treat graph results as navigation and fall back to direct tools when stale or ambiguous.
+<!-- CODEGRAPH_END -->

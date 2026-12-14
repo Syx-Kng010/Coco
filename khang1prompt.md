@@ -1,1 +1,0 @@
-bạn có thể tự fine tuning và thêm bộ giải mã để tăng độ chính xác được không, bây giờ độ chính xác là ưu tiên hàng đầu, bộ test chỉ có 15 tệp thôi, không phải 20. Hãy chọn ra model có độ chính xác cao nhất, và tìm cách để tăng tốc độ xử lý. Sau đó chọn một model duy nhất và giải thích lý do 
