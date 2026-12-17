@@ -19,6 +19,8 @@ from workflow.graph import build_graph
 def cloud_settings(**overrides):
     return Settings(cloud_backend_url="https://worker.example/v1/ai/fallback",
                     cloud_device_id="coco-test", cloud_device_token="device-secret",
+                    cloud_stt_key="stt-test", cloud_yolo_url="https://vision.example/predict",
+                    cloud_yolo_key="vision-test", cloud_tts_key="tts-test",
                     **overrides)
 
 
@@ -140,9 +142,19 @@ def test_invalid_or_semantically_mismatched_cloud_candidate_never_reaches_dispat
 
 def test_router_refuses_cloud_selection_without_configured_backend():
     router = CocoRouter(Settings())
-    with pytest.raises(ValueError, match="chưa sẵn sàng"):
+    with pytest.raises(ValueError, match="Cloud AI cần cấu hình"):
         router.select_backend("cloud")
     assert router.backend == "local"
+    router.close()
+
+
+def test_cloud_can_use_free_local_piper_without_google_tts_key():
+    settings = Settings(cloud_backend_url="https://worker.example/v1/ai/fallback",
+                       cloud_device_id="coco-test", cloud_device_token="device-secret",
+                       cloud_stt_key="stt-test", cloud_yolo_url="https://vision.example/predict",
+                       cloud_yolo_key="vision-test", tts_backend="piper")
+    router = CocoRouter(settings)
+    assert router.cloud_configured
     router.close()
 
 
@@ -174,4 +186,33 @@ def test_existing_simulation_api_switches_backend_without_replacing_runtime():
     finally:
         server.shutdown()
         server.server_close()
+        app.close()
+
+
+def test_cloud_inference_failure_switches_local_without_replaying_request(monkeypatch):
+    class Local:
+        def generate(self, *_):
+            raise AssertionError('failed cloud request must not be replayed')
+        def close(self):
+            pass
+
+    class FailingCloud:
+        configured = True
+        def generate(self, *_):
+            raise InferenceError('quota_exhausted')
+        def close(self):
+            pass
+
+    monkeypatch.setattr('workflow.nodes.synthesize_cloud_or_local', lambda *args, **kwargs: (_ for _ in ()).throw(RuntimeError('mock cloud TTS failure')))
+    settings = cloud_settings(memory_path=':memory:')
+    app = Simulator(settings, client=Local(), detector=object(), speaker=lambda text, path, settings: path)
+    app.router.cloud_client = FailingCloud()
+    app.router.select_backend('cloud')
+    try:
+        result = app.chat('Xin chào')
+        assert app.router.backend == 'local'
+        assert result['final_response'] == 'Tao mất kết nối rồi, từ giờ mày sẽ phải nói chuyện với thằng thằng đệ Cô cô của tao'
+        assert result['final_output']['commands'] == []
+        assert app.firmware.history == []
+    finally:
         app.close()

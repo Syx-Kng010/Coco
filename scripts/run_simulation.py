@@ -27,6 +27,10 @@ def main():
     settings = Settings.from_env()
     if args.stt_threads is not None:
         settings=replace(settings,whisper_threads=args.stt_threads)
+    from ai.router import CocoRouter
+    cloud_probe = CocoRouter(settings)
+    cloud_primary = cloud_probe.cloud_configured and cloud_probe.cloud_healthy()
+    cloud_probe.close()
     specs = json.loads((ROOT / "deploy/models.json").read_text())
     if settings.model not in specs or not settings.model.startswith("qwen"):
         raise ValueError("Set LLAMA_MODEL to a pinned Qwen model ID in .env")
@@ -44,8 +48,8 @@ def main():
         if not model.is_file() or model.stat().st_size != spec["size"] or sha256_file(model) != spec["sha256"]:
             raise ValueError(f"Missing/unverified model {name}; run scripts/fetch_models.py")
     (ROOT / "logs").mkdir(exist_ok=True)
-    server = simulator = stt_process = None
-    for port in (8080, 7860, 8178):
+    server = realtime = simulator = stt_process = None
+    for port in (8080, 7860, 7861, 8178):
         with socket.socket() as probe:
             probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
             probe.bind(("127.0.0.1", port))
@@ -58,7 +62,7 @@ def main():
         signal.signal(signal.SIGTERM, shutdown)
         try:
             wait_ready(process, 8080)
-            if settings.stt_backend == "faster_whisper":
+            if settings.stt_backend == "faster_whisper" and not cloud_primary:
                 from ai.whisper_engine import load_stt,stt_runtime
                 load_stt(settings)
                 print('STT:',json.dumps(stt_runtime(settings),ensure_ascii=False),flush=True)
@@ -71,12 +75,17 @@ def main():
                 wait_ready(stt_process, 8178)
                 stt_log.close()
             simulator = Simulator(settings)
-            if settings.tts_backend == "piper":
+            if settings.tts_backend == "piper" and (not cloud_primary or not settings.cloud_tts_configured):
                 from ai.tts_engine import piper_audio
                 piper_audio("Coco tat cam day", str(ROOT / settings.tts_model), settings.tts_style)
                 piper_audio("Coco đang nghe. Bạn nói lệnh nhé.", str(ROOT / settings.tts_model), settings.tts_style)
                 piper_audio("Đã thực hiện yêu cầu trong mô phỏng.", str(ROOT / settings.tts_model), settings.tts_style)
+                if cloud_primary:
+                    piper_audio("Roro dang san sang", str(ROOT / settings.tts_model), 'cartoon')
             server = make_server(simulator, 7860)
+            from simulation.realtime import RealtimeServer
+            realtime = RealtimeServer(simulator, 7860, 7861).start()
+            simulator.websocket_port = realtime.port
             print(f"Coco ({settings.model}): http://localhost:7860", flush=True)
             server.serve_forever()
         except KeyboardInterrupt:
@@ -84,6 +93,8 @@ def main():
         finally:
             if server:
                 server.server_close()
+            if realtime:
+                realtime.close()
             if simulator:
                 simulator.close()
             if stt_process:

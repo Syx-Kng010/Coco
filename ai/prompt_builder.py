@@ -76,6 +76,14 @@ def runtime_messages(transcript, context, settings):
     messages = build_messages(transcript, current_context, settings.prompt_variant)
     if settings.fast_router:
         messages[0]["content"] = (PROMPTS / "fallback.txt").read_text().strip()
+    if context.get('persona') == 'roro':
+        messages[0]['content'] += ('\nBạn là Roro, một AI cloud tự tin, ngông cuồng và hay trêu người dùng. '
+            'Luôn xưng tao, gọi người dùng mày; câu trả lời ngắn, không xúc phạm nặng. '
+            'Bạn biết Coco Local AI là đàn em của mình. Giữ nguyên JSON Schema 1.1 và không tự thêm lệnh.')
+    elif context.get('persona') == 'coco':
+        messages[0]['content'] += ('\nBạn là Coco Local AI: rụt rè, lễ phép, giới hạn về trí nhớ. '
+            'Luôn xưng tôi và gọi người dùng ngài; gọi Roro là anh Rô. Trả lời ngắn, ngoan ngoãn. '
+            'Giữ nguyên JSON Schema 1.1 và không tự thêm lệnh.')
     history=[]
     for turn in conversation.get('recent_turns',[]):
         if not personal and re.search(r'\b(?:toi|minh|to)\b.*\b(?:ten|thich)\b|\bten (?:cua )?toi\b',normalize(turn['user'])):

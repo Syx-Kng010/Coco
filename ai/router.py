@@ -1,5 +1,7 @@
 """Inference-only router. Voice, STT, validation, audit, dispatch and TTS stay in Coco."""
 from threading import RLock
+from time import monotonic
+from urllib.parse import urlsplit, urlunsplit
 
 from ai.cloud_client import CloudBackendClient
 from ai.llama_client import LlamaClient
@@ -14,6 +16,7 @@ class CocoRouter:
         self.local_client = local_client or LlamaClient(settings)
         self.cloud_client = cloud_client or CloudBackendClient(settings)
         self._backend = "local"
+        self.cloud_suspended_until = 0.0
         self._lock = RLock()
 
     @property
@@ -23,16 +26,34 @@ class CocoRouter:
 
     @property
     def cloud_configured(self):
-        return bool(getattr(self.cloud_client, "configured", False))
+        if not isinstance(self.cloud_client, CloudBackendClient):
+            return bool(getattr(self.cloud_client, "configured", False))
+        return bool(self.cloud_client.configured and self.settings.cloud_stt_configured and
+                    self.settings.cloud_yolo_configured)
 
     def select_backend(self, backend):
         if backend not in self.BACKENDS:
             raise ValueError("AI backend phải là local hoặc cloud.")
         if backend == "cloud" and not self.cloud_configured:
-            raise ValueError("Cloud AI chưa sẵn sàng: cần cấu hình COCO_CLOUD_BACKEND_URL, COCO_CLOUD_DEVICE_ID và COCO_CLOUD_DEVICE_TOKEN.")
+            raise ValueError("Cloud AI cần cấu hình Worker, Groq STT và Ultralytics YOLO trong .env.")
         with self._lock:
             self._backend = backend
             return self._backend
+
+    def cloud_healthy(self):
+        if not self.cloud_configured:
+            return False
+        parts = urlsplit(self.settings.cloud_backend_url)
+        health = urlunsplit((parts.scheme, parts.netloc, '/v1/health', '', ''))
+        try:
+            response = self.cloud_client.client.get(health, timeout=min(self.settings.cloud_timeout, 5))
+            return response.status_code == 200 and response.json().get('status') == 'ok'
+        except Exception:
+            return False
+
+    def suspend_cloud(self, seconds=60):
+        with self._lock:
+            self.cloud_suspended_until = monotonic() + max(0, seconds)
 
     def generate(self, transcript, context):
         return self.generate_for_backend(self.backend, transcript, context)

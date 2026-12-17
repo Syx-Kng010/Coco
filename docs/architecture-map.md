@@ -28,7 +28,7 @@ The application safety path is Python-owned: model output is untrusted and must 
 ## 3. Entry Points and Startup Sequence
 
 - **CLI request:** [`main.py`](../main.py), `main()`: parse `--text` or `--audio`, load `Settings.from_env()`, create `LlamaClient` and `ConversationMemory`, build graph, invoke it, print final Coco JSON. `--detections`, `--tts`, `--play` and `--report` are optional. The CLI closes client and memory in `finally`.
-- **Web service (normal launcher):** [`scripts/run_simulation.py`](../scripts/run_simulation.py), `main()`: load settings, verify pinned model artifact size/hash, check local ports, start llama service, optionally initialize Faster Whisper or start Whisper.cpp server, create `Simulator`, bind HTTP server on loopback. Cleanup closes server/simulator and terminates child processes.
+- **Web service (normal launcher):** [`scripts/run_simulation.py`](../scripts/run_simulation.py), `main()`: load settings, verify pinned model artifact size/hash, check local ports, start llama service, optionally initialize Faster Whisper or start Whisper.cpp server, create `Simulator`, bind HTTP on loopback port 7860 and the browser realtime WebSocket on loopback port 7861. Job progress and camera frames use the persistent WebSocket; HTTP remains the fallback and handles one-shot inputs. Cleanup closes both servers, simulator and child processes.
 - **Web service (direct):** [`simulation/web.py`](../simulation/web.py), `main()`: create `Simulator(Settings.from_env())` and HTTP server; skips the model-pin and service startup sequence performed by `scripts/run_simulation.py`.
 - **Termux:** [`scripts/run_termux.sh`](../scripts/run_termux.sh) enters Ubuntu via `proot-distro` and invokes the simulation runner. It does not enable hardware transport.
 
@@ -162,7 +162,7 @@ flowchart TD
     Z[shutdown] --> CL[close camera, client, memory, child services]
 ```
 
-Web uses a threaded HTTP server, serializes most `chat()` graph calls with a simulator lock, allows camera control outside that lock, limits STT to one active call and admits at most two running jobs. Job records are capped/trimmed as completed jobs accumulate. `CameraSession` expires after 30 seconds by default; workflow freezes evidence and closes the session for vision inference. See [`simulation/web.py`](../simulation/web.py), [`ai/camera.py`](../ai/camera.py), [`workflow/graph.py`](../workflow/graph.py).
+Web uses a threaded HTTP server plus a loopback WebSocket server, serializes most `chat()` graph calls with a simulator lock, allows camera control outside that lock, limits STT to one active call and admits at most two running jobs. Job records are capped/trimmed as completed jobs accumulate. The WebSocket accepts browser origins only from the local UI and limits frames to 2 MB. `CameraSession` expires after 30 seconds by default; workflow freezes evidence and closes the session for vision inference. See [`simulation/web.py`](../simulation/web.py), [`simulation/realtime.py`](../simulation/realtime.py), [`ai/camera.py`](../ai/camera.py), [`workflow/graph.py`](../workflow/graph.py).
 
 ## 5. Core Modules and Responsibilities
 
@@ -216,7 +216,7 @@ Only structural validation errors are marked recoverable. `Settings.retries` per
 - **STT:** Faster Whisper in-process; alternatively Whisper.cpp HTTP endpoint or subprocess binary. Model/service startup is handled in part by [`scripts/run_simulation.py`](../scripts/run_simulation.py).
 - **TTS:** eSpeak executable or Piper/ONNX Runtime; optional ffmpeg processing for audio normalization/style.
 - **Vision:** OpenCV DNN loads ONNX YOLO model; JPEG decoding and inference happen in process.
-- **Web:** Python `http.server.ThreadingHTTPServer`, bound to `127.0.0.1` by `make_server()`.
+- **Web:** Python `http.server.ThreadingHTTPServer` on `127.0.0.1:7860` and a WebSocket endpoint on `127.0.0.1:7861` for realtime UI updates. These are browser-to-local-simulator links; cloud provider API calls remain HTTPS.
 - **Memory:** Python SQLite; configurable path or `:memory:`.
 - **Workflow:** LangGraph state graph; Pydantic and `jsonschema` enforce output contracts.
 

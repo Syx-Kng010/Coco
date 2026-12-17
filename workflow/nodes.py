@@ -1,6 +1,7 @@
 import json
 import re
 from datetime import datetime
+from ai.cloud_media import synthesize_cloud_or_local
 from langchain_core.runnables import RunnableConfig
 from time import perf_counter
 from zoneinfo import ZoneInfo
@@ -46,10 +47,13 @@ def make_nodes(client, settings, firmware, transcriber, speaker, camera, memory)
             return {"error": f"Input: {error}", "error_kind": "input", "recoverable": False}
 
     def context_node(state):
+        backend = getattr(client, "backend", None)
         context = {"mode": "simulation", "state": firmware.snapshot(),
                    "local_time": datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).isoformat(),
                    "weather": "unavailable_offline", 'remembered':memory.observe(state['transcript']),
                    'conversation':memory.snapshot()}
+        if backend in ('local', 'cloud'):
+            context['persona'] = 'roro' if backend == 'cloud' else 'coco'
         if hasattr(firmware, "safety_snapshot"):
             context["safety"] = firmware.safety_snapshot()
         try:
@@ -183,15 +187,55 @@ def make_nodes(client, settings, firmware, transcriber, speaker, camera, memory)
                                       "Mô phỏng chưa hoàn tất yêu cầu; một số lệnh có thể đã thực hiện.")
         if vision_requested(state.get("transcript", "")) and not state.get("camera_control"):
             camera.stop()
+        backend = state.get('inference_backend', getattr(client, 'backend', 'local'))
+        persona = state.get('context', {}).get('persona')
+        response = output['response']
+        original_response = response
+        if persona == 'roro' and not state.get('error'):
+            response = (response.replace('Coco', 'Roro').replace('Tôi', 'Tao').replace('tôi', 'tao')
+                        .replace('Mình', 'Tao').replace('mình', 'tao')
+                        .replace('Bạn', 'Mày').replace('bạn', 'mày'))
+            response = response.replace('đã thực hiện', 'tao đã xử lý').replace('chưa thực hiện', 'tao chưa xử lý')
+            if not any(phrase in response.lower() for phrase in ('lười', 'ngốc', 'đồ ngốc')) and len(response) < 1450:
+                response += ' Đúng là lười.'
+            output['response'] = response
+        elif persona == 'coco' and not state.get('error'):
+            response = (response.replace('Coco', 'Cô cô').replace('Roro', 'anh Rô')
+                        .replace('Bạn', 'Ngài').replace('bạn', 'ngài'))
+            response = response.replace('Đã thực hiện', 'Tôi đã thực hiện').replace('Cô cô đã nhớ', 'Tôi đã nhớ')
+            if not any(pronoun in response.lower() for pronoun in ('tôi', 'mình')) and len(response) < 1450:
+                response = 'Tôi xin thưa ngài: ' + response
+            output['response'] = response
+        try:
+            validate_output(output)
+        except Exception:
+            output['response'] = original_response
         return {"final_output": output, "final_response": output["response"]}
 
     def tts_node(state):
         if not state.get("tts_output"):
             return {}
         try:
-            path = speaker(state["final_response"], state["tts_output"], settings)
+            backend = state.get('inference_backend', getattr(client, 'backend', 'local'))
+            if backend == 'cloud':
+                path = synthesize_cloud_or_local(state["final_response"], state["tts_output"], settings, speaker)
+            else:
+                path = speaker(state["final_response"], state["tts_output"], settings)
             return {"audio_output": path}
         except Exception as error:
+            if backend == 'cloud':
+                notice = 'Tao mất kết nối rồi, từ giờ mày sẽ phải nói chuyện với thằng thằng đệ Cô cô của tao'
+                try:
+                    client.select_backend('local')
+                    client.suspend_cloud(60)
+                    output = dict(state['final_output'])
+                    output['response'] = notice
+                    validate_output(output)
+                    path = speaker(notice, state["tts_output"], settings)
+                    return {'final_output': output, 'final_response': notice,
+                            'audio_output': path}
+                except Exception as fallback_error:
+                    error = fallback_error
             return {"error": f"TTS: {error}", "error_kind": "tts"}
 
     def memory_node(state):

@@ -40,6 +40,13 @@ class Settings:
     cloud_device_id: str = ""
     cloud_device_token: str = field(default="", repr=False)
     cloud_timeout: float = 30
+    cloud_stt_url: str = "https://api.groq.com/openai/v1/audio/transcriptions"
+    cloud_stt_key: str = field(default="", repr=False)
+    cloud_stt_model: str = "whisper-large-v3"
+    cloud_yolo_url: str = ""
+    cloud_yolo_key: str = field(default="", repr=False)
+    cloud_tts_key: str = field(default="", repr=False)
+    cloud_tts_voice: str = "vi-VN-Chirp3-HD-Puck"
 
     def __post_init__(self):
         if self.execution_mode != "simulation":
@@ -50,7 +57,7 @@ class Settings:
             raise ValueError("Unknown prompt variant")
         if self.stt_backend not in ("whisper.cpp", "faster_whisper") or self.tts_backend not in ("espeak", "piper"):
             raise ValueError("Unknown STT/TTS backend")
-        if self.tts_style not in ('natural','cartoon'):
+        if self.tts_style not in ('natural','cartoon','gentle'):
             raise ValueError('Unknown TTS_STYLE')
         if self.stt_beam_size < 1:
             raise ValueError("STT_BEAM_SIZE must be positive")
@@ -63,6 +70,12 @@ class Settings:
             if (url.scheme != "https" or not url.hostname or url.username or url.password or
                     url.path != "/v1/ai/fallback" or url.query or url.fragment):
                 raise ValueError("COCO_CLOUD_BACKEND_URL must be the HTTPS /v1/ai/fallback endpoint without embedded credentials or query parameters")
+        for name in ("cloud_stt_url", "cloud_yolo_url"):
+            value = getattr(self, name)
+            if value:
+                url = urlsplit(value)
+                if url.scheme != "https" or not url.hostname or url.username or url.password or url.query or url.fragment:
+                    raise ValueError(f"{name} must be an HTTPS URL without embedded credentials or query parameters")
 
     @classmethod
     def from_env(cls):
@@ -98,11 +111,30 @@ class Settings:
             cloud_device_id=os.getenv("COCO_CLOUD_DEVICE_ID", "").strip(),
             cloud_device_token=os.getenv("COCO_CLOUD_DEVICE_TOKEN", "").strip(),
             cloud_timeout=float(os.getenv("COCO_CLOUD_TIMEOUT", "30")),
+            cloud_stt_url=os.getenv("COCO_CLOUD_STT_URL", cls.cloud_stt_url).strip(),
+            cloud_stt_key=os.getenv("COCO_CLOUD_STT_KEY", "").strip(),
+            cloud_stt_model=os.getenv("COCO_CLOUD_STT_MODEL", cls.cloud_stt_model).strip(),
+            cloud_yolo_url=os.getenv("COCO_CLOUD_YOLO_URL", "").strip(),
+            cloud_yolo_key=os.getenv("COCO_CLOUD_YOLO_KEY", "").strip(),
+            cloud_tts_key=os.getenv("COCO_CLOUD_TTS_KEY", "").strip(),
+            cloud_tts_voice=os.getenv("COCO_CLOUD_TTS_VOICE", cls.cloud_tts_voice).strip(),
         )
 
     @property
     def cloud_backend_configured(self):
         return bool(self.cloud_backend_url and self.cloud_device_id and self.cloud_device_token)
+
+    @property
+    def cloud_stt_configured(self):
+        return bool(self.cloud_stt_url and self.cloud_stt_key)
+
+    @property
+    def cloud_yolo_configured(self):
+        return bool(self.cloud_yolo_url and self.cloud_yolo_key)
+
+    @property
+    def cloud_tts_configured(self):
+        return bool(self.cloud_tts_key)
 
 
 def project_path(value: str) -> Path:

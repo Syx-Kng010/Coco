@@ -41,13 +41,16 @@ def load_stt(settings):
                         settings.stt_lm_weight)
 
 
-def transcribe(audio_path: str, settings: Settings) -> str:
+def transcribe(audio_path: str, settings: Settings, *, backend="local", http_client=None) -> str:
     audio = Path(audio_path).resolve(strict=True)
     with wave.open(str(audio), "rb") as wav:
         if (wav.getnchannels(), wav.getframerate(), wav.getsampwidth(), wav.getcomptype()) != (1, 16000, 2, "NONE"):
             raise ValueError("Audio must be mono 16 kHz PCM16 WAV; normalize with scripts/normalize_audio.sh")
         if not 0 < wav.getnframes() / wav.getframerate() <= 30:
             raise ValueError("Expected between 0 and 30 seconds of command audio")
+    if backend == "cloud":
+        from ai.cloud_media import transcribe_cloud
+        return transcribe_cloud(str(audio), settings, http_client=http_client)
     if settings.stt_backend == "faster_whisper":
         with _STT_LOCK:
             model = load_stt(settings)

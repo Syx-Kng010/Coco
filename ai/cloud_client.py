@@ -76,6 +76,8 @@ class CloudBackendClient:
         """Send only allowlisted, relevant simulation context to the backend."""
         state = context.get("state", {}) if isinstance(context, dict) else {}
         result = {"mode": "simulation"}
+        if context.get("persona") in ("coco", "roro"):
+            result["persona"] = context["persona"]
         if isinstance(state, dict):
             safe_state = {}
             for group in ("robot", "smart_home"):

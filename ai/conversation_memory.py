@@ -33,11 +33,11 @@ class ConversationMemory:
         if '?' in text:
             return {}
         text = unicodedata.normalize('NFC', text).strip().strip('.!?')
-        text = re.sub(r'^(?:cô\s*cô|coco)(?:\s+ơi)?[,\s]*', '', text, flags=re.I)
+        text = re.sub(r'^(?:cô\s*cô|coco|rô\s*rô|roro)(?:\s+ơi)?[,\s]*', '', text, flags=re.I)
         text = re.sub(r'^(?:hãy nhớ(?: rằng)?[,:]?\s*)', '', text, flags=re.I)
         patterns = {
-            'user_name': r'(?:tôi|mình|tớ|em|anh|chị) tên(?: là)? ([^\d,.;!?]{1,60})',
-            'user_likes': r'(?:tôi|mình|tớ|em|anh|chị) thích ([^,.;!?]{1,100})',
+            'user_name': r'(?:tôi|mình|tớ|em|anh|chị|tao|mày) tên(?: là)? ([^\d,.;!?]{1,60})',
+            'user_likes': r'(?:tôi|mình|tớ|em|anh|chị|tao|mày) thích ([^,.;!?]{1,100})',
         }
         updates = {}
         for key, pattern in patterns.items():
@@ -99,6 +99,27 @@ class ConversationMemory:
             self.db.close()
 
 
+class PersonaMemory:
+    """Keep Local and Cloud dialogue windows in separate stores."""
+    def __init__(self, path, *, local=None, cloud=None):
+        self.local = local or ConversationMemory(path if str(path) == ':memory:' else str(path) + '.coco')
+        self.cloud = cloud or ConversationMemory(path if str(path) == ':memory:' else str(path) + '.roro')
+        self.backend = lambda: 'local'
+
+    def _active(self):
+        return self.cloud if self.backend() == 'cloud' else self.local
+
+    def observe(self, text): return self._active().observe(text)
+    def snapshot(self): return self._active().snapshot()
+    def remember(self, result): return self._active().remember(result)
+    def clear(self):
+        self.local.clear()
+        self.cloud.clear()
+    def close(self):
+        self.local.close()
+        self.cloud.close()
+
+
 def memory_reply(text, context):
     remembered = context.get('remembered', {})
     memory = context.get('conversation', {})
@@ -108,10 +129,10 @@ def memory_reply(text, context):
     if remembered.get('user_likes'):
         return output('conversation', response=f"Coco đã nhớ bạn thích {remembered['user_likes']}.")
     question = clean(text)
-    if re.fullmatch(r'(?:toi ten (?:la )?gi|ten (?:cua )?toi la gi|ban (?:co )?nho ten toi khong|toi la ai)', question):
+    if re.fullmatch(r'(?:toi|tao|may) ten (?:la )?gi|ten (?:cua )?(?:toi|tao|may) la gi|ban (?:co )?nho ten (?:toi|tao|may) khong|(?:toi|tao|may) la ai', question):
         name = facts.get('user_name')
         return output('conversation', response=f'Bạn tên {name}.' if name else 'Coco chưa biết tên bạn. Bạn tên là gì?')
-    if re.fullmatch(r'(?:toi thich (?:gi|mau gi)|ban (?:co )?nho toi thich gi khong)', question):
+    if re.fullmatch(r'(?:(?:toi|tao|may) thich (?:gi|mau gi)|ban (?:co )?nho (?:toi|tao|may) thich gi khong)', question):
         likes = facts.get('user_likes')
         return output('conversation', response=f'Bạn đã nói bạn thích {likes}.' if likes else 'Bạn chưa nói cho Coco biết bạn thích gì.')
     recent = memory.get('recent_turns', [])

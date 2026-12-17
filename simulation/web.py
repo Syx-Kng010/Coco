@@ -3,18 +3,20 @@ import argparse
 from contextlib import nullcontext
 from io import BytesIO
 import json
+import httpx
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import subprocess
 import tempfile
 import wave
-from threading import Lock, Thread
+from threading import Event, Lock, Thread
 from time import monotonic, perf_counter
 from urllib.parse import parse_qs, urlparse
 from uuid import uuid4
 
 from ai.camera import CAMERA_SECONDS, CameraSession, camera_command
-from ai.conversation_memory import ConversationMemory
+from ai.conversation_memory import ConversationMemory, PersonaMemory
+from ai.cloud_media import detect_cloud, synthesize_cloud_or_local
 from ai.voice_gate import VoiceGate
 from copy import deepcopy
 from ai.prompt_builder import vision_requested
@@ -31,17 +33,22 @@ from workflow.graph import build_graph
 class Simulator:
     def __init__(self, settings, *, client=None, detector=None, speaker=synthesize, memory=None):
         self.settings = settings
+        self.websocket_port = 7861
+        self.cloud_media_http = httpx.Client(timeout=settings.cloud_timeout, follow_redirects=False)
         self.client = client or LlamaClient(settings)
         self.router = CocoRouter(settings, local_client=self.client)
-        self.detector = detector if detector is not None else YoloDetector()
+        self.detector = detector
+        self.detector_lock = Lock()
         self.firmware = MockFirmware()
         self.lock = Lock()
         self.speaker = speaker
         self.audio = ROOT / "output/ui"
         self.audio.mkdir(parents=True, exist_ok=True)
         self.camera = CameraSession(on_timeout=self.camera_timeout)
-        self.memory = memory if memory is not None else ConversationMemory(
+        self.memory = memory if memory is not None else PersonaMemory(
             ':memory:' if settings.memory_path == ':memory:' else project_path(settings.memory_path))
+        if isinstance(self.memory, PersonaMemory):
+            self.memory.backend = lambda: self.router.backend
         self.graph = build_graph(self.router, settings, self.firmware, camera=self.camera, speaker=speaker, memory=self.memory)
         self.timeout_audio = {}
         self.observations = {}
@@ -49,10 +56,56 @@ class Simulator:
         self.voice_gate = VoiceGate(seconds=CAMERA_SECONDS)
         self.jobs = {}
         self.jobs_lock = Lock()
+        self.subscribers = set()
         self.listen_lock = Lock()
+        self.switch_notice = ''
+        self.switch_audio = None
+        self._cloud_retry_after = 0.0
+        self._stop_health = Event()
+        self._health_thread = Thread(target=self._monitor_cloud, daemon=True)
+        self._health_thread.start()
+        if isinstance(self.client, LlamaClient) and self.router.cloud_configured and self.router.cloud_healthy():
+            self.router.select_backend('cloud')
+
+    def _monitor_cloud(self):
+        while not self._stop_health.wait(15):
+            healthy = self.router.cloud_healthy()
+            if (healthy and self.router.backend == 'local' and
+                    monotonic() >= max(self._cloud_retry_after, self.router.cloud_suspended_until)):
+                try:
+                    self.router.select_backend('cloud')
+                    notice = 'Tôi phải đi rồi, chúc mừng ngài được gặp lại đại ca Rô rô của tôi'
+                    self._speak_switch(notice, 'cloud')
+                    self.switch_notice = notice
+                except ValueError:
+                    pass
+            elif not healthy and self.router.backend == 'cloud':
+                self.router.select_backend('local')
+                notice = 'Tao mất kết nối rồi, từ giờ mày sẽ phải nói chuyện với thằng thằng đệ Cô cô của tao'
+                self._speak_switch(notice, 'local')
+                self.switch_notice = notice
+
+    def _speak_switch(self, text, backend):
+        try:
+            name = uuid4().hex + '.wav'
+            path = self.audio / name
+            if backend == 'cloud':
+                synthesize_cloud_or_local(text, str(path), self.settings, self.speaker,
+                                          http_client=self.cloud_media_http)
+            else:
+                self.speaker(text, str(path), self.settings)
+            self.switch_audio = '/api/audio/' + name
+        except Exception:
+            self.switch_audio = None
+
+    def take_switch_notice(self):
+        notice, audio = self.switch_notice, self.switch_audio
+        self.switch_notice, self.switch_audio = '', None
+        return {'notice': notice, 'audio_url': audio}
 
     def camera_timeout(self, event):
         self.voice_gate.complete()
+        self.publish({"type": "camera", "status": self.camera_status()})
         # Camera expiration must never wait for LLM, STT or TTS.
         Thread(target=self.speak_timeout, args=(event,), daemon=True).start()
 
@@ -90,6 +143,18 @@ class Simulator:
         with nullcontext() if camera_command(text) else self.lock:
             result = self.graph.invoke(state_input, config={"configurable": {"progress": progress}})
             state = self.firmware.snapshot()
+        if result.get('error_kind') == 'inference' and result.get('inference_backend') == 'cloud':
+            self.router.select_backend('local')
+            self._cloud_retry_after = monotonic() + 60
+            self.router.suspend_cloud(60)
+            notice = 'Tao mất kết nối rồi, từ giờ mày sẽ phải nói chuyện với thằng thằng đệ Cô cô của tao'
+            self.switch_notice = ''  # The transition is already returned as this job's response.
+            result['final_output']['response'] = notice
+            result['final_response'] = notice
+            if result.get('tts_output'):
+                self._speak_switch(notice, 'local')
+                result['audio_url'] = self.switch_audio
+                result['audio_output'] = str(self.audio / (self.switch_audio or '').removeprefix('/api/audio/')) if self.switch_audio else None
         result["timings_ms"]["end_to_end"] = (perf_counter() - start) * 1000
         if voice_input:
             result['heard_transcript'] = voice_input['transcript']
@@ -99,7 +164,8 @@ class Simulator:
         result["device_state"] = state
         result["camera"] = self.camera_status()
         if result.get("audio_output"):
-            result["audio_url"] = "/api/audio/" + name
+            result.setdefault("audio_url", "/api/audio/" + name)
+            self.switch_audio = None
         return result
 
     def submit(self, text, observation_id=None, *, wake_authorized=False, voice_input=None):
@@ -115,12 +181,14 @@ class Simulator:
                     break
                 del self.jobs[finished]
             self.jobs[name] = {"id": name, "status": "running", "stage": "queued", "events": [], "started": perf_counter()}
+        self.publish({"type": "job", "job": self.job(name)})
         def progress(stage, status, details):
             with self.jobs_lock:
                 job = self.jobs[name]
                 job["stage"] = stage
                 job["events"].append({"stage": stage, "status": status,
                     "elapsed_ms": (perf_counter() - job["started"]) * 1000, "details": details})
+            self.publish({"type": "job", "job": self.job(name)})
         def run():
             try:
                 result = self.chat(text, observation_id, wake_authorized=wake_authorized,
@@ -128,10 +196,12 @@ class Simulator:
                 self.voice_gate.complete(keep_listening=self.camera.snapshot()["active"])
                 with self.jobs_lock:
                     self.jobs[name].update(status="done", result=result)
+                self.publish({"type": "job", "job": self.job(name)})
             except Exception as error:
                 self.voice_gate.complete()
                 with self.jobs_lock:
                     self.jobs[name].update(status="error", error=str(error))
+                self.publish({"type": "job", "job": self.job(name)})
         Thread(target=run, daemon=True).start()
         return {"job_id": name}
 
@@ -141,14 +211,33 @@ class Simulator:
                 raise KeyError("Unknown job")
             return deepcopy(self.jobs[name])
 
+    def subscribe(self, callback):
+        with self.jobs_lock:
+            self.subscribers.add(callback)
+        def unsubscribe():
+            with self.jobs_lock:
+                self.subscribers.discard(callback)
+        return unsubscribe
+
+    def publish(self, event):
+        with self.jobs_lock:
+            subscribers = tuple(self.subscribers)
+        for callback in subscribers:
+            try:
+                callback(deepcopy(event))
+            except Exception:
+                pass
+
     def voice(self, body):
         if not self.listen_lock.acquire(blocking=False):
             raise ValueError("STT đang bận. Bạn đợi một chút nhé.")
         try:
             started=perf_counter()
             result = self.listen(body)
-            decision = self.voice_gate.accept(result["transcript"])
+            decision = self.voice_gate.accept(result["transcript"], self.router.backend)
             result.update(decision)
+            if self.switch_notice:
+                result['switch_notice'] = self.take_switch_notice()
             if decision["accepted"]:
                 voice_input={**result,'started':started}
                 result.update(self.submit(decision["command"], result.get("observation_id"),
@@ -165,7 +254,23 @@ class Simulator:
         snapshot = self.camera.snapshot()
         if not snapshot["active"] or generation != snapshot["generation"]:
             raise PermissionError("Camera đã tắt.")
-        detections = self.detector.detect(body)
+        if self.router.backend == 'cloud':
+            try:
+                detections = detect_cloud(body, self.settings, http_client=self.cloud_media_http)
+            except Exception:
+                self.router.select_backend('local')
+                self._cloud_retry_after = monotonic() + 60
+                self.router.suspend_cloud(60)
+                notice = 'Tao mất kết nối rồi, từ giờ mày sẽ phải nói chuyện với thằng thằng đệ Cô cô của tao'
+                self._speak_switch(notice, 'local')
+                self.switch_notice = notice
+                detections = self.detector.detect(body)
+        else:
+            if self.detector is None:
+                with self.detector_lock:
+                    if self.detector is None:
+                        self.detector = YoloDetector()
+            detections = self.detector.detect(body)
         if not self.camera.accept(generation, detections):
             raise PermissionError("Khung hình đến sau khi camera đã tắt.")
         return self.camera_status()
@@ -191,7 +296,20 @@ class Simulator:
                                 "-t", "30", "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le", str(wav)],
                                check=True, capture_output=True, timeout=40)
             start = perf_counter()
-            text = transcribe(str(wav), self.settings)
+            stt_backend = self.router.backend
+            try:
+                text = transcribe(str(wav), self.settings, backend=stt_backend,
+                                  http_client=self.cloud_media_http)
+            except Exception:
+                if stt_backend != 'cloud':
+                    raise
+                self.router.select_backend('local')
+                self._cloud_retry_after = monotonic() + 60
+                self.router.suspend_cloud(60)
+                notice = 'Tao mất kết nối rồi, từ giờ mày sẽ phải nói chuyện với thằng thằng đệ Cô cô của tao'
+                self._speak_switch(notice, 'local')
+                self.switch_notice = notice
+                text = transcribe(str(wav), self.settings, backend='local')
             if observation_id:
                 with self.observation_lock:
                     self.observations[observation_id] = (monotonic(), captured)
@@ -202,8 +320,10 @@ class Simulator:
                     "observation_id": observation_id}
 
     def close(self):
+        self._stop_health.set()
         self.camera.stop()
         self.router.close()
+        self.cloud_media_http.close()
         self.memory.close()
 
     def select_inference_backend(self, backend):
@@ -236,14 +356,21 @@ def make_server(simulator, port=7860):
             elif path == '/idle-sound.js':
                 self.reply((ROOT/'simulation/idle_sound.js').read_bytes(),content_type='text/javascript; charset=utf-8')
             elif path == "/api/status":
+                cloud = simulator.router.backend == 'cloud'
                 self.reply({"model": simulator.settings.model, "mode": "simulation",
+                            "websocket_port": simulator.websocket_port,
                             "ai_backend": simulator.router.backend,
                             "cloud_available": simulator.router.cloud_configured,
                             "state": simulator.firmware.snapshot(), "camera": simulator.camera_status(),
-                            "voice": simulator.voice_gate.status(), "stt": simulator.settings.whisper_model,
-                            "stt_config":stt_runtime(simulator.settings),
-                            "tts": simulator.settings.tts_backend, 'tts_style':simulator.settings.tts_style,
-                            'memory':simulator.memory.snapshot(), "fast_router": simulator.settings.fast_router})
+                            "voice": simulator.voice_gate.status(),
+                            "stt": simulator.settings.cloud_stt_model if cloud else simulator.settings.whisper_model,
+                            "stt_config":({'backend':'groq','model':simulator.settings.cloud_stt_model} if cloud
+                                          else stt_runtime(simulator.settings)),
+                            "tts":('Google Cloud TTS' if simulator.settings.cloud_tts_configured else 'Piper local (cartoon)')
+                                  if cloud else simulator.settings.tts_backend,
+                            'tts_style':'Roro · Chirp 3 HD' if cloud else simulator.settings.tts_style,
+                            'memory':simulator.memory.snapshot(), "fast_router": simulator.settings.fast_router,
+                            'switch_notice': simulator.take_switch_notice()})
             elif path == '/api/memory':
                 self.reply(simulator.memory.snapshot())
             elif path.startswith("/api/jobs/"):
@@ -283,7 +410,7 @@ def make_server(simulator, port=7860):
                 elif parsed.path == "/api/jobs":
                     payload = json.loads(body)
                     text = payload["text"]
-                    decision = simulator.voice_gate.accept(text)
+                    decision = simulator.voice_gate.accept(text, simulator.router.backend)
                     if decision.get("wake_detected") and not decision["accepted"]:
                         result = decision
                     else:
@@ -327,10 +454,14 @@ def main():
     args = parser.parse_args()
     simulator = Simulator(Settings.from_env())
     server = make_server(simulator, args.port)
+    from simulation.realtime import RealtimeServer
+    realtime = RealtimeServer(simulator, args.port, 7861).start()
+    simulator.websocket_port = realtime.port
     print(f"Coco simulator: http://localhost:{server.server_port}", flush=True)
     try:
         server.serve_forever()
     finally:
+        realtime.close()
         server.server_close()
         simulator.close()
 

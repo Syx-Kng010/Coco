@@ -1,6 +1,6 @@
 # Coco — Project Context
 
-Last updated: 2026-12-17
+Last updated: 2026-12-18
 
 ## Project and current status
 
@@ -20,7 +20,9 @@ Coco is a local AI companion and IoT robot project. The Galaxy Z Flip5 is intend
 
 ### Implemented and simulated software
 
-The workflow accepts text or prerecorded WAV, builds context, allows `CocoRouter` to select Local or configured Cloud inference, then sends either candidate through the same parser, Output Schema v1.1 validator, Semantic Audit, `MockFirmware` dispatcher, response and optional Piper TTS. The existing Simulation UI selects the inference backend without replacing voice capture, wake/STT, runtime, memory or TTS. The mock firmware updates simulated state and returns simulated ACKs; this is not MCU execution. The Cloudflare Worker is deployed at the `workers.dev` URL recorded in the Cloud inference document; a real Cloud inference has passed through Schema 1.1, Semantic Audit and MockFirmware. The server `.env` contains its endpoint/device configuration and is ignored; live Cloud behavior and rate-limit caveats are documented separately. See [Output Schema v1.1](docs/output-schema-v1.1.md) and [Cloud inference routing](docs/cloud-inference-routing.md).
+The workflow accepts text or prerecorded WAV, builds context, allows `CocoRouter` to select Local or configured Cloud inference, then sends either candidate through the same parser, Output Schema v1.1 validator, Semantic Audit, `MockFirmware` dispatcher, response and optional Piper TTS. The existing Simulation UI selects the inference backend without replacing voice capture, wake/STT, runtime, memory or TTS. The mock firmware updates simulated state and returns simulated ACKs; this is not MCU execution. A previous Cloudflare Worker deployment at the URL recorded in the Cloud inference document has passed a live inference through Schema 1.1, Semantic Audit and MockFirmware. On 2026-12-18 its health endpoint still reported the deployed `openai/gpt-oss-20b` version. Local Worker source now selects `openai/gpt-oss-120b` with strict Structured Outputs, but has not been deployed. The ignored `.env` contains the recovered endpoint/device ID, but not the device token; Cloud mode remains unavailable in the application until credentials are restored. See [Output Schema v1.1](docs/output-schema-v1.1.md) and [Cloud inference routing](docs/cloud-inference-routing.md).
+
+The browser simulator now uses a loopback WebSocket on port 7861 for workflow progress and camera frames, while keeping HTTP endpoints as fallback for one-shot input. Cloud provider calls remain HTTPS; media adapters reuse a session-level HTTP client to keep TLS connections alive. The physical UART/MQTT paths remain unimplemented.
 
 `main.py` is a CLI entry point. `scripts/run_simulation.py` starts the local web simulator and its selected model services. The UI and CLI use the Python workflow. A navigation map is in [docs/architecture-map.md](docs/architecture-map.md).
 
@@ -36,7 +38,7 @@ The referenced Termux report records verification on a Samsung Galaxy Z Flip5: A
 
 The report records 121 tests passed, Python compilation passed and `git diff --check` passed at its snapshot. Re-run relevant checks after code changes; these results do not attest to the current tree.
 
-Termux launcher: `scripts/run_termux.sh`. Its recorded defaults are Qwen3 0.6B, Whisper small, Piper natural, YOLOv8n, local fast router and in-memory conversation storage. Benchmark settings may differ. The launcher enters Ubuntu through `proot-distro`; do not run `.venv-termux/bin/python` from native Termux.
+Termux launcher: `scripts/run_termux.sh`. Its defaults are Qwen3 0.6B, Whisper large-v3-turbo int8 with command-language-model rescoring, Piper gentle, YOLOv8n, local fast router and in-memory conversation storage. The 2026-12-17 one-pass comparison found 8/15 workflow accuracy for both Qwen sizes, with 1.7B slower; see [Termux local/cloud comparison](reports/termux-cloud-local-comparison-20261217.md) for the updated Whisper experiments. Benchmark settings may differ. The launcher enters Ubuntu through `proot-distro`; do not run `.venv-termux/bin/python` from native Termux.
 
 The Python memory implementation supports SQLite at `data/memory/coco.sqlite3` by default (overridable with `MEMORY_PATH`), retains up to 200 turns, and limits prompt history to four recent turns/about 1,200 characters. It does not authorize replay of stored commands. The Termux launcher sets `MEMORY_PATH=:memory:`, so persistent SQLite memory is not active through that launcher by default. See the [voice and memory report](reports/context-voice-20261212.md) for the UI behavior and dated details.
 
@@ -60,16 +62,16 @@ Original artifacts are preserved under `evaluation/results/termux-small-20261213
 - Python owns parsing, schema/business validation, dispatch and ACK handling. Keep one structured output contract.
 - Camera remains request-driven. Physical UART/MQTT stays disabled.
 - Compare models on equivalent cases/configurations; report p50/p95 and separate STT, semantics, safety, ACK, TTS and end-to-end metrics. Do not change baseline cases or extrapolate measurements.
-- Model selection is not final. Qwen3 0.6B is the Termux launcher default; a targeted Qwen3 1.7B evaluation was not completed.
-- Reported STT confusions include “đèn/điện” and “Messi/Missy”. The 0.6B model failed the Messi semantic question even with a reference transcript. STT is the main latency bottleneck in the cited Turbo E2E run; thermal conditions can affect results.
+- Qwen3 0.6B remains the Termux launcher default as requested.
+- Reported STT confusions include “đèn/điện” and “Messi/Missy”. The 0.6B model failed the Messi semantic question even with a reference transcript. Large-v3-turbo improves the current voice corpus WER but raises STT latency; see the dated experiment report. Thermal conditions can affect results.
 - Physical UART framing/checksum, ACK timeout/retry/idempotency, MQTT topic contract, physical device registry, real dispatch, production supervision, physical mic/camera and full Node-RED/InfluxDB integration are unverified or not enabled.
 
-Active tasks from the report:
-1. Complete only the targeted Qwen3 1.7B Messi reference-transcript evaluation; measure cold and warm inference separately.
-2. Compare STT decoder/thread settings under recorded thermal conditions; focus on failed phrases.
-3. Expand Vietnamese evaluation for names, ambiguous words, numbers, directions and device commands without rewriting uncertain transcripts into commands.
-4. Keep STT, semantic correctness, command safety, ACK, TTS and latency metrics separate; preserve baselines.
-5. Treat hardware integration as a later, explicitly approved phase. First verify MCU identity and device registry, then define protocols and tests before enabling transports.
+Current evaluation follow-up:
+1. Qwen3 0.6B remains selected; the earlier 1.7B trial request was superseded. Do not benchmark or change LLM size unless requested again.
+2. Local denoise did not improve the fixed dev set. Any future STT tuning should focus on the failed phrases and compare decoder/thread settings under recorded thermal conditions.
+3. Local action-critical STT is 13/15 on the current 15-clip corpus; do not claim a general >95% guarantee. Expand reviewed Vietnamese evaluation for names, ambiguous words, numbers, directions and device commands.
+4. Keep STT, semantic correctness, command safety, ACK, TTS and latency metrics separate; preserve baselines. See [2026-12-18 cloud LLM and STT report](reports/cloud-llm-stt-evaluation-20261218.md).
+5. Cloud deployment still needs the matching device token and Cloudflare deploy credentials. Hardware integration remains a later, explicitly approved phase.
 
 ## Session handoff
 

@@ -33,11 +33,12 @@ def piper_audio(text, model, style='natural'):
         with wave.open(buffer, 'wb') as wav:
             piper_voice(model).synthesize_wav(text.replace('Coco', 'Cô cô').replace('tat cam day', 'tắt cam đây'), wav)
         audio = buffer.getvalue()
-        if style == 'cartoon':
+        if style in ('cartoon', 'gentle'):
             # Raise pitch/formants with only a small tempo change; Vietnamese
             # pronunciation stays with the pinned native-language Piper voice.
             result = subprocess.run(['ffmpeg','-nostdin','-v','error','-i','pipe:0',
-                '-af','rubberband=pitch=1.28:tempo=1.04:formant=shifted:pitchq=quality',
+                '-af',('rubberband=pitch=1.28:tempo=1.04:formant=shifted:pitchq=quality' if style == 'cartoon'
+                       else 'rubberband=pitch=0.90:tempo=0.96:formant=shifted:pitchq=quality'),
                 '-acodec','pcm_s16le','-f','wav','pipe:1'],input=audio,capture_output=True,
                 check=True,timeout=20)
             # Rebuild a seekable WAV header; streaming ffmpeg uses unknown sizes.

@@ -2,10 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import worker from "../src/index.js";
+import { COCO_OUTPUT_SCHEMA } from "../src/index.js";
 
 const env = {
   PROVIDER: "groq",
-  MODEL_ID: "openai/gpt-oss-20b",
+  MODEL_ID: "openai/gpt-oss-120b",
   GROQ_API_KEY: "test-secret-only",
   COCO_DEVICE_TOKEN: "test-device-token",
   DEVICE_ID: "test-device",
@@ -33,7 +34,7 @@ function payload(extra = {}) {
     device_id: env.DEVICE_ID,
     schema_version: "1.1",
     user_input: { text: "Mở cửa" },
-    context: { locale: "vi-VN", mode: "simulation", conversation: {
+    context: { locale: "vi-VN", mode: "simulation", persona: "roro", conversation: {
       facts: { user_name: "An" }, recent_turns: [{ user: "Chào", assistant: "Chào An." }],
     }, local_time: "2026-12-17T12:00:00+07:00", weather: "unavailable_offline",
     camera: { active: false, remaining_ms: 0, captured_before_stt: false },
@@ -52,9 +53,18 @@ test("health does not disclose secret configuration", async () => {
   const response = await worker.fetch(new Request("https://worker.test/v1/health"), env);
   const text = await response.text();
   assert.equal(response.status, 200);
-  assert.match(text, /openai\/gpt-oss-20b/);
+  assert.match(text, /openai\/gpt-oss-120b/);
   assert.equal(text.includes(env.GROQ_API_KEY), false);
   assert.equal(text.includes(env.COCO_DEVICE_TOKEN), false);
+});
+
+test("strict provider schema emits only Coco v1.1 contract keys and supported actuator variants", () => {
+  assert.deepEqual(Object.keys(COCO_OUTPUT_SCHEMA.properties), ["schema_version", "intent", "commands", "response"]);
+  assert.deepEqual(COCO_OUTPUT_SCHEMA.required, ["schema_version", "intent", "commands", "response"]);
+  const command = COCO_OUTPUT_SCHEMA.properties.commands.items;
+  assert.equal(command.additionalProperties, false);
+  assert.deepEqual(command.required, ["device", "action", "parameters"]);
+  assert.equal(command.properties.parameters.anyOf.length, 4);
 });
 
 test("valid fallback returns configured model and parsed candidate JSON", async () => {
@@ -73,13 +83,17 @@ test("valid fallback returns configured model and parsed candidate JSON", async 
     assert.equal(response.status, 200);
     assert.equal(data.request_id, "req-123");
     assert.equal(data.provider, "groq");
-    assert.equal(data.model, "openai/gpt-oss-20b");
+    assert.equal(data.model, "openai/gpt-oss-120b");
     assert.equal(data.structured_output.commands[0].device, "door_servo");
     assert.equal(outbound.url, "https://api.groq.com/openai/v1/chat/completions");
     assert.equal(outbound.init.headers.authorization, `Bearer ${env.GROQ_API_KEY}`);
-    assert.deepEqual(outbound.body.response_format, { type: "json_object" });
+    assert.equal(outbound.body.response_format.type, "json_schema");
+    assert.equal(outbound.body.response_format.json_schema.name, "coco_output_v1_1");
+    assert.equal(outbound.body.response_format.json_schema.strict, true);
+    assert.deepEqual(outbound.body.response_format.json_schema.schema.properties.commands.items.required, ["device", "action", "parameters"]);
     assert.equal(outbound.body.max_tokens, 768);
     assert.match(outbound.body.messages[0].content, /up to 1500 characters/);
+    assert.match(outbound.body.messages[0].content, /uses tao for self and mày for the user/);
     const userMessage = JSON.parse(outbound.body.messages[1].content);
     assert.equal(userMessage.context.conversation.facts.user_name, "An");
     assert.equal(userMessage.context.detections[0].label, "cup");
@@ -98,6 +112,8 @@ test("authentication, request schema version, and request validation are enforce
   assert.equal(malformed.status, 400);
   const unapprovedContext = await worker.fetch(request(payload({ context: { secrets: { token: "must-not-forward" } } })), env);
   assert.equal(unapprovedContext.status, 400);
+  const invalidPersona = await worker.fetch(request(payload({ context: { persona: "unknown" } })), env);
+  assert.equal(invalidPersona.status, 400);
   const invalidTelemetryPayload = payload({ context: {
     sensors: { tank_distance_sensor: { value: 0, status: "unavailable" } },
   } });

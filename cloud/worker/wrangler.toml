@@ -4,7 +4,7 @@ compatibility_date = "2026-12-17"
 
 [vars]
 PROVIDER = "groq"
-MODEL_ID = "openai/gpt-oss-20b"
+MODEL_ID = "openai/gpt-oss-120b"
 REQUEST_TIMEOUT_MS = "20000"
 DEVICE_ID = "coco-simulation-01"
 

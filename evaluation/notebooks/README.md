@@ -1,0 +1,7 @@
+# Whisper candidate evaluation in Colab or Kaggle
+
+Run [whisper_vietnamese_colab_kaggle.ipynb](whisper_vietnamese_colab_kaggle.ipynb) on a GPU runtime. It compares the HF Whisper large-v3-turbo baseline with Vietnamese-finetuned `undertheseanlp/asr-1`. For Colab, make a local zip containing `voice_new/1.wav` through `15.wav` and `voice_new/Exact_Transcript.md`, then select it in the notebook upload prompt. For Kaggle, add those files as a private notebook dataset under `/kaggle/input/voice-new/voice_new/`.
+
+The notebook evaluates the public Vietnamese Whisper checkpoint against the existing recordings and transcript. It does not upload anything until you open/run the notebook and select the zip or attach the dataset. It does not fine-tune on these 15 evaluation clips: the corpus is too small, and training on the evaluation recordings would invalidate the accuracy check. If the candidate does not improve the same normalized-WER and exact/critical-term metrics, the next step is to gather more reviewed speech and reserve a speaker/phrase holdout before training.
+
+Colab and Kaggle GPU access is free when available, but quotas and hardware allocation vary. Exporting the Hugging Face checkpoint does not make it directly loadable by Coco: the Termux profile uses a pinned CTranslate2 int8 artifact, so a candidate must be converted, pinned and evaluated on the phone before adoption. The notebook leaves that runtime/model selection unchanged.
