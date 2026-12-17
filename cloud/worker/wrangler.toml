@@ -1,0 +1,23 @@
+name = "coco-cloud-backup"
+main = "src/index.js"
+compatibility_date = "2026-12-17"
+
+[vars]
+PROVIDER = "groq"
+MODEL_ID = "openai/gpt-oss-20b"
+REQUEST_TIMEOUT_MS = "20000"
+DEVICE_ID = "coco-simulation-01"
+
+# IDs must be unique within the Cloudflare account; verify before first deploy.
+[[ratelimits]]
+name = "RATE_LIMITER_10S"
+namespace_id = "731101"
+simple = { limit = 2, period = 10 }
+
+[[ratelimits]]
+name = "RATE_LIMITER_60S"
+namespace_id = "731102"
+simple = { limit = 4, period = 60 }
+
+# Set GROQ_API_KEY and COCO_DEVICE_TOKEN using Worker Secrets after explicit deployment approval.
+# Never put secret values in this file, source code, repository .env files, or firmware.

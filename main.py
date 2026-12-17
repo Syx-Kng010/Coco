@@ -5,7 +5,7 @@ import subprocess
 import sys
 from time import perf_counter
 
-from ai.llama_client import LlamaClient
+from ai.router import CocoRouter
 from ai.conversation_memory import ConversationMemory
 from ai.whisper_engine import stt_runtime
 from benchmark.performance import ResourceSampler
@@ -27,7 +27,7 @@ def main():
     if args.play and not args.tts:
         parser.error("--play requires --tts")
     settings = Settings.from_env()
-    client = LlamaClient(settings)
+    client = CocoRouter(settings)
     memory = ConversationMemory(':memory:' if settings.memory_path == ':memory:' else project_path(settings.memory_path))
     graph = build_graph(client, settings, memory=memory)
     state = {"audio_path": args.audio, "transcript": args.text or "",

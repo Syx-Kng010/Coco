@@ -46,7 +46,7 @@ flowchart TD
     C -->|error| R
     C --> D[router_node]
     D -->|local proposal or camera control| V[validator_node]
-    D -->|no proposal| L[llm_node]
+    D -->|no proposal| L[llm_node: CocoRouter selects Local or configured Cloud]
     L -->|error| R
     L --> V
     V -->|invalid and retry budget remains| L
@@ -66,23 +66,22 @@ Graph edges and retry routing are in [`workflow/graph.py`](../workflow/graph.py)
 
 ```mermaid
 flowchart TD
-    A[transcript and context] --> B[runtime_messages]
-    B --> C[select prompt modules and templates]
-    C --> D[system prompt plus JSON user message]
-    D --> E[LlamaClient.generate]
-    E --> F[OpenAI-compatible chat completion with JSON Schema]
-    F --> G{complete single response and content?}
-    G -->|no| X[InferenceError or client exception]
-    G -->|yes| H[content string]
-    H --> I[parse_output]
-    I --> J[JSON Schema validation]
-    J --> K[Pydantic business validation]
-    K --> L[ai.commands.audit]
-    L -->|mismatch| Y[reject before dispatch]
-    L -->|pass| Z[eligible for dispatch if commands exist]
+    A[transcript and context] --> B[CocoRouter snapshots backend]
+    B -->|Local| C[LlamaClient and local OpenAI-compatible endpoint]
+    B -->|Cloud| D[Configured Coco Worker HTTPS fallback]
+    C --> E[candidate JSON]
+    D --> E
+    E --> F{complete response and content?}
+    F -->|no| X[InferenceError or client exception]
+    F -->|yes| G[parse_output]
+    G --> H[JSON Schema validation]
+    H --> I[Pydantic business validation]
+    I --> J[ai.commands.audit]
+    J -->|mismatch| Y[reject before dispatch]
+    J -->|pass| Z[eligible for dispatch if commands exist]
 ```
 
-`router_node()` currently builds and stores `prompt_messages`, but does not pass them to the client. `LlamaClient.generate()` calls `runtime_messages()` again and sends that newly constructed list. Thus the LLM path constructs messages twice; only the client-generated messages are used for the API request. See [`workflow/nodes.py`](../workflow/nodes.py) and [`ai/llama_client.py`](../ai/llama_client.py).
+`router_node()` snapshots the selected inference backend for the request. Local `LlamaClient` still constructs its configured prompt; Cloud `CloudBackendClient` sends the bounded request and context to the Worker, which constructs its provider prompt. Both return candidate JSON to the same parser and safety path. Cloud selection is disabled when the server lacks the real HTTPS Worker URL, device ID or matching token. No Worker endpoint is provisioned by this change. See [`workflow/nodes.py`](../workflow/nodes.py), [`ai/router.py`](../ai/router.py), [`ai/llama_client.py`](../ai/llama_client.py), and [`ai/cloud_client.py`](../ai/cloud_client.py).
 
 ### 4.3 Command dispatch
 
@@ -171,8 +170,9 @@ Web uses a threaded HTTP server, serializes most `chat()` graph calls with a sim
 |---|---|---|
 | Orchestration | [`workflow/graph.py`](../workflow/graph.py) `build_graph`; [`workflow/nodes.py`](../workflow/nodes.py) `make_nodes`; [`workflow/state.py`](../workflow/state.py) `CocoState` | Build graph, implement node transformations and carry partial state |
 | Configuration | [`config/settings.py`](../config/settings.py) `Settings` | Read environment, validate backend choices and enforce simulation-only mode |
-| Router and prompt | [`ai/local_router.py`](../ai/local_router.py) `resolve_local`; [`ai/prompt_builder.py`](../ai/prompt_builder.py) `runtime_messages`; [`ai/llama_client.py`](../ai/llama_client.py) `LlamaClient` | Deterministic fast routes, prompt selection and local LLM API calls |
+| Router and prompt | [`ai/local_router.py`](../ai/local_router.py) `resolve_local`; [`ai/router.py`](../ai/router.py) `CocoRouter`; [`ai/prompt_builder.py`](../ai/prompt_builder.py) `runtime_messages`; [`ai/llama_client.py`](../ai/llama_client.py); [`ai/cloud_client.py`](../ai/cloud_client.py) | Deterministic fast routes and inference-only Local/Cloud selection; both candidates enter the same workflow parser and safety pipeline |
 | Output contract | [`core/parser.py`](../core/parser.py) `parse_output`; [`core/validator.py`](../core/validator.py) `Command`, `CocoOutput`, `validate_output`; [`config/coco_schema.json`](../config/coco_schema.json) | Strict JSON parsing and structural/business rules |
+| Sensor telemetry | [`core/telemetry.py`](../core/telemetry.py) `validate_sensor_telemetry`; [`config/sensor_telemetry_schema.json`](../config/sensor_telemetry_schema.json) | Independent sensor-only envelope with explicit unavailable/error states |
 | Semantic command check | [`ai/commands.py`](../ai/commands.py) `parse_commands`, `audit` | Compare actuator proposal with conservative grammar on original transcript |
 | Dispatch/simulation | [`core/dispatcher.py`](../core/dispatcher.py) `dispatch`; [`simulation/mock_firmware.py`](../simulation/mock_firmware.py) `MockFirmware` | Revalidate, preflight simulated registry, update mock state and return simulated result |
 | Audio | [`ai/whisper_engine.py`](../ai/whisper_engine.py) `transcribe`; [`ai/stt_decoder.py`](../ai/stt_decoder.py); [`ai/voice_gate.py`](../ai/voice_gate.py) `VoiceGate`; [`ai/tts_engine.py`](../ai/tts_engine.py) `synthesize` | STT backends/rescoring, Web wake gate and optional speech output |
@@ -186,11 +186,12 @@ Web uses a threaded HTTP server, serializes most `chat()` graph calls with a sim
 |---|---|---|
 | Entry → graph | Partial `CocoState`: transcript/audio path/detection path/TTS destination and Web-only metadata | [`workflow/state.py`](../workflow/state.py), `main.py`, `simulation/web.py` |
 | STT → graph | Transcript `str`; WAV must be mono 16 kHz PCM16, ≤30 seconds | [`ai/whisper_engine.py`](../ai/whisper_engine.py) |
-| Context → prompt | Dict containing simulation mode/state/time/weather/memory, optional camera/detections | [`workflow/nodes.py`](../workflow/nodes.py) |
-| Prompt → LLM | Chat messages `{role, content}` and strict JSON Schema response format | [`ai/prompt_builder.py`](../ai/prompt_builder.py), [`ai/llama_client.py`](../ai/llama_client.py) |
+| Context → prompt | Dict containing simulation mode/state/time/weather/memory, explicit safety configuration, optional camera/detections | [`workflow/nodes.py`](../workflow/nodes.py) |
+| Inference selection → candidate | `CocoRouter` selects Local LlamaClient or configured Cloud Worker; returns candidate content to the same parser | [`ai/router.py`](../ai/router.py), [`ai/llama_client.py`](../ai/llama_client.py), [`ai/cloud_client.py`](../ai/cloud_client.py) |
 | LLM → parser | JSON text string → Python dict; duplicate keys/non-finite values/non-object roots rejected | [`core/parser.py`](../core/parser.py) |
-| Parser → validator | Dict → `CocoOutput` containing typed `Command` entries | [`core/validator.py`](../core/validator.py), [`config/coco_schema.json`](../config/coco_schema.json) |
+| Parser → validator | v1.1 dict → `CocoOutput` containing typed three-field `Command` entries | [`core/validator.py`](../core/validator.py), [`config/coco_schema.json`](../config/coco_schema.json), [schema notes](output-schema-v1.1.md) |
 | Validated output → audit | Transcript plus output dict → `{passed, reason}`; exact actuator proposal comparison | [`ai/commands.py`](../ai/commands.py) |
+| Sensor ingress → telemetry validator | Separate typed sensor readings with `status`; non-ok values remain null | [`core/telemetry.py`](../core/telemetry.py), [`config/sensor_telemetry_schema.json`](../config/sensor_telemetry_schema.json) |
 | Dispatcher → mock | `CocoOutput` → list of `{status, simulated, route, command}` results | [`core/dispatcher.py`](../core/dispatcher.py), [`simulation/mock_firmware.py`](../simulation/mock_firmware.py) |
 | JPEG → vision | JPEG bytes → list of `{label, confidence, bbox}`; bbox normalized | [`ai/yolo_engine.py`](../ai/yolo_engine.py) |
 | CLI detection file → vision | Exact top-level `{"detections": [...]}` → validated list; size ≤64 KB, at most 32 items | [`ai/vision.py`](../ai/vision.py) |
@@ -202,9 +203,9 @@ Web uses a threaded HTTP server, serializes most `chat()` graph calls with a sim
 1. **Input:** text length and WAV shape/duration checks. Web HTTP body limits are 8 MB generally and 2 MB for frames.
 2. **Model completion:** `LlamaClient.generate()` rejects incomplete or multiple choices, reasoning fields and empty content. OpenAI client retries are disabled.
 3. **JSON parsing:** `parse_output()` rejects duplicate keys, NaN/Infinity, malformed/trailing text and non-object roots.
-4. **Structural and business validation:** Draft 2020-12 JSON Schema then Pydantic validates fields, intents, target/action compatibility, movement parameter names/ranges and response constraints.
+4. **Structural and business validation:** Draft 2020-12 JSON Schema then Pydantic validates v1.1 fields, intent/device/action compatibility, movement parameter names/ranges, configured servo bounds and response constraints. Water-pump start is rejected if safety confirmation or a runtime limit is missing.
 5. **Semantic audit:** actuator commands must match the deterministic grammar parse of the request, including intent/order/parameters. Failed audit is not retried.
-6. **Dispatch:** revalidate the complete output and check all devices before the first simulated execution. Execution then proceeds sequentially and stops on first non-success status.
+6. **Dispatch:** revalidate the complete output and check the complete actuator batch before the first simulated execution. Execution then proceeds sequentially and stops on first non-success status. Only MockFirmware is available.
 7. **Vision:** vision requests cannot dispatch actuator commands; camera evidence is frozen/closed before inference.
 
 Only structural validation errors are marked recoverable. `Settings.retries` permits 0 or 1 retry; LLM/timeouts, context errors, semantic audit failures and dispatch errors are not replayed. See [`workflow/graph.py`](../workflow/graph.py), [`workflow/nodes.py`](../workflow/nodes.py), [`core/validator.py`](../core/validator.py), [`ai/commands.py`](../ai/commands.py).

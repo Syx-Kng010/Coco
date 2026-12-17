@@ -14,7 +14,7 @@ from workflow.graph import build_graph
 
 
 def conversation(text):
-    return {'schema_version':'1.0','intent':'conversation','commands':[],'response':text}
+    return {'schema_version':'1.1','intent':'conversation','commands':[],'response':text}
 
 
 def test_name_and_preference_persist_after_restart(tmp_path):
@@ -79,6 +79,24 @@ def test_memory_retention_prompt_budget_clear_and_failed_ack():
     memory.close()
 
 
+def test_workflow_errors_are_not_saved_or_replayed_but_existing_rows_are_preserved():
+    memory = ConversationMemory()
+    try:
+        memory.remember({'transcript': 'Lượt hợp lệ', 'final_output': conversation('Câu trả lời hợp lệ.')})
+        memory.remember({'transcript': 'Lượt lỗi mới', 'final_output': conversation('Lỗi validation.'),
+                         'error': 'Schema validation failed'})
+        with memory.lock, memory.db:
+            memory.db.execute('INSERT INTO turns(created_at,request,response,intent,commands,outcome) VALUES (?,?,?,?,?,?)',
+                              ('2026-12-17T00:00:00+00:00', 'Lượt lỗi cũ', 'Thông báo lỗi cũ.',
+                               'clarification', '[]', 'error'))
+        snapshot = memory.snapshot()
+        assert snapshot['stored_turns'] == 2
+        assert [turn['user'] for turn in snapshot['recent_turns']] == ['Lượt hợp lệ']
+        assert snapshot['recent_turns'][0]['assistant'] == 'Câu trả lời hợp lệ.'
+    finally:
+        memory.close()
+
+
 def test_unknown_name_is_not_invented_and_correction_overwrites():
     memory=ConversationMemory()
     graph=build_graph(FakeClient(),Settings(fast_router=True),memory=memory)
@@ -126,3 +144,24 @@ def test_cartoon_tts_processes_pitch_and_caches_by_style(tmp_path,monkeypatch):
     with wave.open(str(tmp_path/'cartoon.wav')) as wav:
         assert wav.getnframes()==2205
     piper_audio.cache_clear()
+
+
+def test_tts_does_not_truncate_schema_maximum_response(tmp_path, monkeypatch):
+    from ai.tts_engine import piper_audio, synthesize
+
+    spoken = []
+    class Voice:
+        def synthesize_wav(self, text, wav):
+            spoken.append(text)
+            wav.setparams((1, 2, 22050, 0, 'NONE', 'not compressed'))
+            wav.writeframes(b'\1\0' * 2205)
+
+    monkeypatch.setattr('ai.tts_engine.piper_voice', lambda _: Voice())
+    piper_audio.cache_clear()
+    text = 'x' * 1500
+    try:
+        settings = Settings(tts_backend='piper', tts_style='natural')
+        synthesize(text, str(tmp_path / 'long-response.wav'), settings)
+        assert spoken == [text]
+    finally:
+        piper_audio.cache_clear()

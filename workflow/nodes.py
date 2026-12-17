@@ -43,13 +43,15 @@ def make_nodes(client, settings, firmware, transcriber, speaker, camera, memory)
             return {"transcript": text, "attempts": 0, "error": "", "recoverable": False,
                     "camera_control": False, "raw_content": ""}
         except Exception as error:
-            return {"error": f"Input: {error}", "recoverable": False}
+            return {"error": f"Input: {error}", "error_kind": "input", "recoverable": False}
 
     def context_node(state):
         context = {"mode": "simulation", "state": firmware.snapshot(),
                    "local_time": datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).isoformat(),
                    "weather": "unavailable_offline", 'remembered':memory.observe(state['transcript']),
                    'conversation':memory.snapshot()}
+        if hasattr(firmware, "safety_snapshot"):
+            context["safety"] = firmware.safety_snapshot()
         try:
             command = camera_command(state["transcript"])
             if command:
@@ -62,7 +64,7 @@ def make_nodes(client, settings, firmware, transcriber, speaker, camera, memory)
                 else:
                     camera.stop()
                     message = "Coco tat cam day"
-                output = {"schema_version": "1.0", "intent": "conversation", "commands": [], "response": message}
+                output = {"schema_version": "1.1", "intent": "conversation", "commands": [], "response": message}
                 validate_output(output)
                 return {"context": context, "camera_control": True, "validated_output": output,
                         "camera": camera.snapshot()}
@@ -80,7 +82,7 @@ def make_nodes(client, settings, firmware, transcriber, speaker, camera, memory)
                 snapshot = camera.snapshot()
             return {"context": context, "camera": snapshot}
         except Exception as error:
-            return {"error": f"Vision input: {error}", "recoverable": False}
+            return {"error": f"Vision input: {error}", "error_kind": "context", "recoverable": False}
 
     def router_node(state):
         if state.get("camera_control"):
@@ -88,49 +90,79 @@ def make_nodes(client, settings, firmware, transcriber, speaker, camera, memory)
         proposal = resolve_local(state["transcript"], state["context"]) if settings.fast_router else None
         if proposal:
             return {"raw_content": json.dumps(proposal, ensure_ascii=False), "route_source": "rules"}
-        return {"route_source": "llm", "prompt_messages": runtime_messages(state["transcript"], state["context"], settings)}
+        backend = getattr(client, "backend", "local")
+        return {"route_source": "llm", "inference_backend": backend,
+                "prompt_messages": runtime_messages(state["transcript"], state["context"], settings)}
 
     def audit_node(state):
         proposed = state["validated_output"]
         if vision_requested(state["transcript"]) and proposed["commands"]:
             # A vision question can describe evidence, never actuate anything.
-            proposed = {"schema_version": "1.0", "intent": "conversation", "commands": [], "response": "Coco đang xem hình."}
+            proposed = {"schema_version": "1.1", "intent": "conversation", "commands": [], "response": "Coco đang xem hình."}
         checked = audit(state["transcript"], proposed)
         if not checked["passed"]:
-            return {"semantic_audit": checked, "error": "Semantic audit: " + checked["reason"], "recoverable": False}
+            return {"semantic_audit": checked, "error": "Semantic audit: " + checked["reason"],
+                    "error_kind": "semantic_audit", "recoverable": False}
         return {"semantic_audit": checked, "validated_output": proposed}
 
     def llm_node(state):
         attempts = state.get("attempts", 0) + 1
         try:
-            result = client.generate(state["transcript"], state["context"])
+            backend = state.get("inference_backend", "local")
+            if hasattr(client, "generate_for_backend"):
+                result = client.generate_for_backend(backend, state["transcript"], state["context"])
+            else:
+                result = client.generate(state["transcript"], state["context"])
             previous = state.get("llm_usage", {})
-            return {"raw_content": result.content, "attempts": attempts, "error": "",
+            return {"raw_content": result.content, "attempts": attempts, "error": "", "error_kind": "",
+                    "inference_backend": backend, "inference_provider": getattr(result, "provider", backend),
+                    "inference_model": getattr(result, "model", settings.model),
+                    "inference_request_id": getattr(result, "request_id", ""),
                     "llm_usage": {"prompt_tokens": previous.get("prompt_tokens", 0) + result.prompt_tokens,
                                   "completion_tokens": previous.get("completion_tokens", 0) + result.completion_tokens,
                                   "server_timings": result.timings}}
         except Exception as error:
             # Never replay timed-out requests or failed hardware actions.
-            return {"attempts": attempts, "error": f"LLM: {error}", "recoverable": False}
+            return {"attempts": attempts, "error": f"LLM: {error}", "error_kind": "inference", "recoverable": False}
 
     def validator_node(state):
         try:
             data = parse_output(state["raw_content"])
-            output = validate_output(data)
-            return {"raw_output": data, "validated_output": output.model_dump(), "error": "", "recoverable": False}
         except Exception as error:
-            return {"error": f"Validation: {error}", "recoverable": True}
+            return {"error": f"JSON parsing: {error}", "error_kind": "json_parse", "recoverable": True}
+        try:
+            output = validate_output(data)
+        except Exception as error:
+            return {"error": f"Schema validation: {error}", "error_kind": "schema_validation", "recoverable": True}
+        return {"raw_output": data, "validated_output": output.model_dump(), "error": "",
+                "error_kind": "", "recoverable": False}
 
     def dispatch_node(state):
         try:
             results = dispatch(validate_output(state["validated_output"]), firmware)
             return {"execution_results": results}
         except Exception as error:
-            return {"error": f"Dispatch: {error}", "recoverable": False}
+            return {"error": f"Dispatch: {error}", "error_kind": "dispatch", "recoverable": False}
+
+    def failure_output(state):
+        kind = state.get("error_kind")
+        messages = {
+            "input": "Yêu cầu đầu vào không hợp lệ; chưa có lệnh nào được xử lý.",
+            "context": "Coco không thể chuẩn bị ngữ cảnh cho yêu cầu; chưa có lệnh nào được xử lý.",
+            "inference": "AI backend không thể trả lời yêu cầu; chưa có lệnh nào được xử lý.",
+            "json_parse": "AI trả về JSON không đọc được; chưa có lệnh nào được xử lý.",
+            "schema_validation": "Phản hồi AI không đáp ứng Schema 1.1; chưa có lệnh nào được xử lý.",
+            "dispatch": "Mô phỏng không hoàn tất việc thực thi lệnh; hãy kiểm tra trạng thái thiết bị mô phỏng.",
+            "tts": "Yêu cầu đã được xử lý nhưng Coco không tạo được âm thanh.",
+        }
+        if kind == "semantic_audit":
+            reason = state.get("semantic_audit", {}).get("reason", "Semantic Audit từ chối lệnh.")
+            return safe_output(reason + " Không có lệnh nào được gửi tới dispatcher.")
+        return safe_output(messages.get(kind, "Coco gặp lỗi khi xử lý yêu cầu; chưa có lệnh nào được xử lý."))
 
     def response_node(state):
         if state.get("error"):
-            output = safe_output(state.get("semantic_audit", {}).get("reason", "Mình chưa thể xử lý yêu cầu an toàn. Bạn vui lòng nói lại."))
+            output = failure_output(state)
         else:
             output = dict(state["validated_output"])
             if (vision_requested(state.get("transcript", "")) and not state.get("camera_control")
@@ -142,7 +174,7 @@ def make_nodes(client, settings, firmware, transcriber, speaker, camera, memory)
                 message = ("Coco thấy: " + ", ".join(labels) + "." if labels else
                            "Bạn nói bật camera rồi đưa vật vào khung hình nhé." if not context.get("camera", {}).get("active") else
                            "Coco chưa nhận ra vật rõ ràng. Bạn đưa vật gần hơn nhé.")
-                output = {"schema_version": "1.0", "intent": "conversation", "commands": [], "response": message}
+                output = {"schema_version": "1.1", "intent": "conversation", "commands": [], "response": message}
             elif output["commands"]:
                 results = state.get("execution_results", [])
                 success = len(results) == len(output["commands"]) and all(
@@ -160,7 +192,7 @@ def make_nodes(client, settings, firmware, transcriber, speaker, camera, memory)
             path = speaker(state["final_response"], state["tts_output"], settings)
             return {"audio_output": path}
         except Exception as error:
-            return {"error": f"TTS: {error}"}
+            return {"error": f"TTS: {error}", "error_kind": "tts"}
 
     def memory_node(state):
         memory.remember(state)

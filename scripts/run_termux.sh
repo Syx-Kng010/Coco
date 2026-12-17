@@ -8,7 +8,7 @@ exec proot-distro login ubuntu -w "$repo" \
   -e LLAMA_SERVER_BIN="$termux_prefix/bin/llama-server" \
   -e LLAMA_MODEL="${COCO_LLAMA_MODEL:-qwen3-0.6b}" \
   -e PROMPT_VARIANT=vietnamese \
-  -e FAST_ROUTER=1 \
+  -e FAST_ROUTER="${COCO_FAST_ROUTER:-1}" \
   -e WHISPER_MODEL="${COCO_WHISPER_MODEL:-models/whisper/small-ct2}" \
   -e STT_BACKEND=faster_whisper \
   -e STT_DECODER_LM="${COCO_STT_DECODER_LM-}" \

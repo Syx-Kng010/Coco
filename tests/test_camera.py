@@ -42,7 +42,7 @@ def test_explicit_camera_lifecycle_has_no_llm_and_expires_without_question(tmp_p
 
 
 def test_look_cannot_read_detections_when_camera_off(tmp_path):
-    response = {"schema_version": "1.0", "intent": "conversation", "commands": [], "response": "Hãy bật camera."}
+    response = {"schema_version": "1.1", "intent": "conversation", "commands": [], "response": "Hãy bật camera."}
     client = FakeClient(response)
     result = build_graph(client, Settings()).invoke({"transcript": "Coco nhìn nè", "detections_path": str(tmp_path / "missing")})
     assert not result["error"]
@@ -99,7 +99,7 @@ def test_timer_expires_without_polling():
 
 
 def test_audio_question_keeps_observation_captured_before_stt_timeout():
-    response = {"schema_version": "1.0", "intent": "conversation", "commands": [], "response": "Có cốc."}
+    response = {"schema_version": "1.1", "intent": "conversation", "commands": [], "response": "Có cốc."}
     client = FakeClient(response)
     camera = CameraSession(schedule=False)
     captured = {"active": True, "remaining_ms": 1000, "detections": [{"label": "cốc"}]}
@@ -133,6 +133,6 @@ def test_capture_closes_before_model_inference_and_keeps_evidence():
             assert not camera.snapshot()["active"]
             assert context["detections"] == [{"label": "cốc"}]
             return super().generate(text, context)
-    client = Client({"schema_version":"1.0","intent":"conversation","commands":[],"response":"Có cốc."})
+    client = Client({"schema_version":"1.1","intent":"conversation","commands":[],"response":"Có cốc."})
     result = build_graph(client, Settings(), camera=camera).invoke({"transcript":"Đây là vật gì?"})
     assert result["final_response"] == "Coco thấy: cốc."

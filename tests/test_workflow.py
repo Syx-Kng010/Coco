@@ -36,7 +36,7 @@ def test_one_inference_then_simulated_ack():
 
 
 def test_greeting_never_dispatches():
-    response = {"schema_version": "1.0", "intent": "conversation", "commands": [], "response": "Xin chào!"}
+    response = {"schema_version": "1.1", "intent": "conversation", "commands": [], "response": "Xin chào!"}
     client, firmware = FakeClient(response), MockFirmware()
     result = build_graph(client, Settings(), firmware).invoke({"transcript": "Xin chào"})
     assert not firmware.history
@@ -68,6 +68,52 @@ def test_retry_limit_exhaustion():
     assert not firmware.history
 
 
+@pytest.mark.parametrize(("candidate", "error_kind", "message_fragment"), [
+    ("{broken", "json_parse", "JSON không đọc được"),
+    ({**output(), "response": "x" * 1501}, "schema_validation", "không đáp ứng Schema 1.1"),
+])
+def test_validation_failures_are_distinguished_and_not_reported_as_safety_errors(candidate, error_kind, message_fragment):
+    from ai.conversation_memory import ConversationMemory
+
+    memory = ConversationMemory()
+    try:
+        result = build_graph(FakeClient(candidate), Settings(), memory=memory).invoke({"transcript": "Hỏi một câu"})
+        assert result["error_kind"] == error_kind
+        assert message_fragment in result["final_response"]
+        assert "an toàn" not in result["final_response"]
+        assert not result["final_output"]["commands"]
+        assert memory.snapshot()["stored_turns"] == 0
+    finally:
+        memory.close()
+
+
+def test_semantic_audit_failure_remains_distinct_and_blocks_dispatch():
+    from ai.conversation_memory import ConversationMemory
+
+    memory = ConversationMemory()
+    firmware = MockFirmware()
+    wrong_command = output("close", intent="smart_home_control", device="door_servo")
+    try:
+        result = build_graph(FakeClient(wrong_command), Settings(), firmware, memory=memory).invoke(
+            {"transcript": "Mở cửa"})
+        assert result["error_kind"] == "semantic_audit"
+        assert "Lệnh hoặc tham số chưa khớp" in result["final_response"]
+        assert "dispatcher" in result["final_response"]
+        assert not firmware.history
+        assert memory.snapshot()["stored_turns"] == 0
+    finally:
+        memory.close()
+
+
+def test_provider_error_is_not_misreported_as_validation_or_safety_error():
+    result = build_graph(FakeClient(TimeoutError("provider timeout")), Settings()).invoke(
+        {"transcript": "Xin chào"})
+    assert result["error_kind"] == "inference"
+    assert "AI backend" in result["final_response"]
+    assert "an toàn" not in result["final_response"]
+    assert not result["final_output"]["commands"]
+
+
 def test_timeout_not_retried_even_if_retry_enabled():
     client = FakeClient(TimeoutError())
     result = build_graph(client, Settings(retries=1)).invoke({"transcript": "Đi tới"})
@@ -82,7 +128,7 @@ def test_failed_ack_does_not_claim_success():
 
 
 def test_camera_data_read_only_on_explicit_vision_request(tmp_path):
-    response = {"schema_version": "1.0", "intent": "conversation", "commands": [], "response": "Chưa có ảnh."}
+    response = {"schema_version": "1.1", "intent": "conversation", "commands": [], "response": "Chưa có ảnh."}
     client = FakeClient(response)
     result = build_graph(client, Settings()).invoke({"transcript": "Xin chào", "detections_path": str(tmp_path / "missing")})
     assert not result["error"]
@@ -92,7 +138,7 @@ def test_camera_data_read_only_on_explicit_vision_request(tmp_path):
 def test_yolo_context_on_explicit_request():
     from ai.camera import CameraSession
     from config.settings import ROOT
-    client = FakeClient({"schema_version": "1.0", "intent": "conversation", "commands": [], "response": "Có cà chua."})
+    client = FakeClient({"schema_version": "1.1", "intent": "conversation", "commands": [], "response": "Có cà chua."})
     graph = build_graph(client, Settings(), camera=CameraSession(schedule=False))
     graph.invoke({"transcript": "cô cô bật camera"})
     graph.invoke({"transcript": "Coco nhìn ảnh này", "detections_path": str(ROOT / "data/vision/tomato.json")})
@@ -122,10 +168,10 @@ def test_empty_input_never_calls_llm():
 
 
 def test_simulation_state_persists_between_requests():
-    response = output("on", intent="smart_home_control", target="smart_home", device="light")
-    query = {"schema_version": "1.0", "intent": "conversation", "commands": [], "response": "Đang bật."}
+    response = output("open", intent="smart_home_control", device="door_servo")
+    query = {"schema_version": "1.1", "intent": "conversation", "commands": [], "response": "Cửa đang mở."}
     client = FakeClient(response, query)
     graph = build_graph(client, Settings())
-    graph.invoke({"transcript": "Bật đèn"})
-    graph.invoke({"transcript": "Đèn đang bật không?"})
-    assert client.calls[-1][1]["state"]["smart_home"]["light:living_room"]["state"] == "on"
+    graph.invoke({"transcript": "Mở cửa"})
+    graph.invoke({"transcript": "Cửa đang mở không?"})
+    assert client.calls[-1][1]["state"]["smart_home"]["door_servo"]["state"] == "open"

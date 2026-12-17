@@ -1,6 +1,6 @@
 # Coco — Project Context
 
-Last updated: 2026-12-14
+Last updated: 2026-12-17
 
 ## Project and current status
 
@@ -20,13 +20,15 @@ Coco is a local AI companion and IoT robot project. The Galaxy Z Flip5 is intend
 
 ### Implemented and simulated software
 
-The workflow accepts text or prerecorded WAV, builds context, routes locally or calls the LLM, parses and validates structured output, performs a semantic audit, dispatches eligible commands to `MockFirmware`, then prepares a response and optional Piper TTS. `workflow/graph.py` and `workflow/nodes.py` define the orchestration. The mock firmware updates simulated state and returns simulated ACKs; this is not MCU execution.
+The workflow accepts text or prerecorded WAV, builds context, allows `CocoRouter` to select Local or configured Cloud inference, then sends either candidate through the same parser, Output Schema v1.1 validator, Semantic Audit, `MockFirmware` dispatcher, response and optional Piper TTS. The existing Simulation UI selects the inference backend without replacing voice capture, wake/STT, runtime, memory or TTS. The mock firmware updates simulated state and returns simulated ACKs; this is not MCU execution. The Cloudflare Worker is deployed at the `workers.dev` URL recorded in the Cloud inference document; a real Cloud inference has passed through Schema 1.1, Semantic Audit and MockFirmware. The server `.env` contains its endpoint/device configuration and is ignored; live Cloud behavior and rate-limit caveats are documented separately. See [Output Schema v1.1](docs/output-schema-v1.1.md) and [Cloud inference routing](docs/cloud-inference-routing.md).
 
 `main.py` is a CLI entry point. `scripts/run_simulation.py` starts the local web simulator and its selected model services. The UI and CLI use the Python workflow. A navigation map is in [docs/architecture-map.md](docs/architecture-map.md).
 
 ### Safety boundary
 
 LLM output is untrusted. It must pass strict parsing, schema and business validation, then semantic audit. The dispatcher validates again before sending commands to the mock firmware. Successful user-facing command completion depends on simulated execution results; model text is never an ACK. Camera use is request-driven; detections are evidence, not instructions. Do not introduce direct model-to-hardware control or assume a physical camera/transport from fixtures or simulation.
+
+Smart-home commands are limited to `door_servo` and `water_pump`; sensors are read-only, and fan/light actuation is not in the inventory. Servo angle limits, pump water-level safety confirmation and pump runtime configuration are absent by default, so those operations fail closed. Physical dispatch remains unimplemented.
 
 ## Verified snapshot and environment
 

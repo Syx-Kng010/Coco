@@ -2,31 +2,69 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "type": "object",
   "properties": {
-    "schema_version": {"type": "string", "enum": ["1.0"]},
+    "schema_version": {"type": "string", "const": "1.1"},
     "intent": {"type": "string", "enum": ["conversation", "robot_control", "smart_home_control", "clarification", "unsupported"]},
     "commands": {
-      "type": "array", "maxItems": 4,
+      "type": "array",
+      "maxItems": 4,
       "items": {
         "type": "object",
         "properties": {
-          "target": {"type": "string", "enum": ["robot", "smart_home"]},
-          "device": {"type": "string", "enum": ["drive", "light", "fan", "door"]},
-          "action": {"type": "string", "enum": ["forward", "backward", "turn_left", "turn_right", "stop", "on", "off", "open", "close"]},
-          "parameters": {
-            "type": "object",
-            "properties": {
-              "distance_cm": {"type": "number", "exclusiveMinimum": 0, "maximum": 100},
-              "angle_deg": {"type": "number", "exclusiveMinimum": 0, "maximum": 180},
-              "room": {"type": "string", "enum": ["living_room", "bedroom"]}
-            },
-            "additionalProperties": false
-          }
+          "device": {"type": "string", "enum": ["drive", "door_servo", "water_pump"]},
+          "action": {"type": "string", "enum": ["forward", "backward", "turn_left", "turn_right", "stop", "open", "close", "set_angle", "turn_on", "turn_off"]},
+          "parameters": {"type": "object"}
         },
-        "required": ["target", "device", "action", "parameters"],
-        "additionalProperties": false
+        "required": ["device", "action", "parameters"],
+        "additionalProperties": false,
+        "oneOf": [
+          {
+            "properties": {
+              "device": {"const": "drive"},
+              "action": {"enum": ["forward", "backward", "turn_left", "turn_right", "stop"]},
+              "parameters": {
+                "type": "object",
+                "properties": {
+                  "distance_cm": {"type": "number", "exclusiveMinimum": 0, "maximum": 100},
+                  "angle_deg": {"type": "number", "exclusiveMinimum": 0, "maximum": 180}
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": ["device", "action", "parameters"]
+          },
+          {
+            "properties": {
+              "device": {"const": "door_servo"},
+              "action": {"enum": ["open", "close"]},
+              "parameters": {"type": "object", "maxProperties": 0}
+            },
+            "required": ["device", "action", "parameters"]
+          },
+          {
+            "properties": {
+              "device": {"const": "door_servo"},
+              "action": {"const": "set_angle"},
+              "parameters": {
+                "type": "object",
+                "properties": {"angle": {"type": "number"}},
+                "required": ["angle"],
+                "additionalProperties": false
+              }
+            },
+            "required": ["device", "action", "parameters"]
+          },
+          {
+            "properties": {
+              "device": {"const": "water_pump"},
+              "action": {"enum": ["turn_on", "turn_off"]},
+              "parameters": {"type": "object", "maxProperties": 0}
+            },
+            "required": ["device", "action", "parameters"]
+          }
+        ]
       }
     },
-    "response": {"type": "string", "minLength": 1, "maxLength": 300}
+    "response": {"type": "string", "minLength": 1, "maxLength": 1500}
   },
   "required": ["schema_version", "intent", "commands", "response"],
   "additionalProperties": false

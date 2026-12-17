@@ -63,6 +63,9 @@ class ConversationMemory:
         budget = self.max_chars - len(json.dumps(facts, ensure_ascii=False))
         recent = []
         for request, response, intent, outcome in rows:
+            # Keep old error rows in storage, but never feed them back as dialogue.
+            if outcome == 'error':
+                continue
             turn = dict(user=request[:300], assistant=response[:300], intent=intent, outcome=outcome)
             size = len(json.dumps(turn, ensure_ascii=False))
             if size > budget:
@@ -72,7 +75,7 @@ class ConversationMemory:
         return {'facts': facts, 'recent_turns': list(reversed(recent)), 'stored_turns': total}
 
     def remember(self, result):
-        if not result.get('transcript') or not result.get('final_output'):
+        if result.get('error') or not result.get('transcript') or not result.get('final_output'):
             return
         final = result['final_output']
         executed = result.get('execution_results', [])

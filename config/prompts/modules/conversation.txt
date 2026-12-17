@@ -1,1 +1,1 @@
-Conversation module: do not actuate anything for questions or greetings. Missing facts require an honest brief answer.
+Conversation module: do not actuate anything for questions or greetings. Answer naturally and provide useful detail when needed, up to 1,500 characters. Do not force every answer to be short. Missing facts require an honest answer.

@@ -71,11 +71,17 @@ def test_whisper_reads_text_file_instead_of_stdout(tmp_path, monkeypatch):
 
 
 def test_benchmark_records_failures_in_accuracy_and_latency(tmp_path):
-    cases = json.loads((ROOT / "evaluation/test_cases.json").read_text())[:2]
+    cases = [
+        {"id": "V11-robot", "group": "robot_control", "transcript": "Lùi lại",
+         "expected": {"intent": "robot_control", "commands": [
+             {"device": "drive", "action": "backward", "parameters": {}}]}},
+        {"id": "V11-conversation", "group": "conversation", "transcript": "Xin chào",
+         "expected": {"intent": "conversation", "commands": []}},
+    ]
     path = tmp_path / "cases.json"
     path.write_text(json.dumps(cases))
-    greeting = {"schema_version": "1.0", "intent": "conversation", "commands": [], "response": "Chào."}
-    client = FakeClient(greeting, output(), "broken")
+    greeting = {"schema_version": "1.1", "intent": "conversation", "commands": [], "response": "Chào."}
+    client = FakeClient(greeting, output("backward"), "broken")
     directory, summary = evaluate(Settings(), cases_path=path, repeats=1,
                                   output_dir=tmp_path / "results", client=client)
     assert summary["count"] == 2
@@ -88,6 +94,14 @@ def test_benchmark_records_failures_in_accuracy_and_latency(tmp_path):
     assert json.loads((directory / "manifest.json").read_text())["resources_include_server"] is False
 
 
+def test_frozen_v10_evaluation_is_not_silently_mixed_with_v11(tmp_path):
+    cases = json.loads((ROOT / "evaluation/test_cases.json").read_text())[:1]
+    path = tmp_path / "legacy-cases.json"
+    path.write_text(json.dumps(cases))
+    with pytest.raises(ValueError, match="frozen evaluation set uses the v1.0"):
+        evaluate(Settings(), cases_path=path, repeats=1, output_dir=tmp_path / "results", client=FakeClient())
+
+
 def test_metrics_for_vietnamese_and_tail_latency():
     assert word_error_rate("Lùi lại!", "lùi lại") == 0
     assert word_error_rate("lùi lại", "quay trái") == 1
@@ -95,11 +109,13 @@ def test_metrics_for_vietnamese_and_tail_latency():
 
 
 def test_workflow_business_failure_preserves_json_and_schema_metrics(tmp_path):
-    case = json.loads((ROOT / "evaluation/test_cases.json").read_text())[0]
+    case = {"id": "V11-invalid-business", "group": "robot_control", "transcript": "Tiến lên",
+            "expected": {"intent": "robot_control", "commands": [
+                {"device": "drive", "action": "forward", "parameters": {}}]}}
     cases = tmp_path / "cases.json"
     cases.write_text(json.dumps([case]))
-    greeting = {"schema_version": "1.0", "intent": "conversation", "commands": [], "response": "Chào."}
-    invalid_business = {"schema_version": "1.0", "intent": "robot_control", "commands": [], "response": "Đi tới."}
+    greeting = {"schema_version": "1.1", "intent": "conversation", "commands": [], "response": "Chào."}
+    invalid_business = {"schema_version": "1.1", "intent": "robot_control", "commands": [], "response": "Đi tới."}
     directory, summary = evaluate(Settings(), cases_path=cases, repeats=1, output_dir=tmp_path / "results",
                                   workflow=True, client=FakeClient(greeting, invalid_business))
     assert summary["json_validity"] == summary["schema_validity"] == 1
@@ -116,7 +132,7 @@ def test_runtime_fallback_grammar_forbids_actuator_commands():
         requests.append(json.loads(request.content))
         return httpx.Response(200, json={'id':'x','object':'chat.completion','created':0,'model':'x',
             'choices':[{'index':0,'finish_reason':'stop','message':{'role':'assistant',
-            'content':json.dumps({'schema_version':'1.0','intent':'conversation','commands':[],'response':'Cảm ơn bạn.'})}}]})
+            'content':json.dumps({'schema_version':'1.1','intent':'conversation','commands':[],'response':'Cảm ơn bạn.'})}}]})
     with httpx.Client(transport=httpx.MockTransport(respond)) as http:
         LlamaClient(Settings(fast_router=True),http_client=http).generate('Cảm ơn bạn',{})
     schema = requests[0]['response_format']['json_schema']['schema']

@@ -19,6 +19,7 @@ from ai.voice_gate import VoiceGate
 from copy import deepcopy
 from ai.prompt_builder import vision_requested
 from ai.llama_client import LlamaClient
+from ai.router import CocoRouter
 from ai.tts_engine import synthesize
 from ai.whisper_engine import stt_runtime, transcribe
 from ai.yolo_engine import YoloDetector
@@ -31,6 +32,7 @@ class Simulator:
     def __init__(self, settings, *, client=None, detector=None, speaker=synthesize, memory=None):
         self.settings = settings
         self.client = client or LlamaClient(settings)
+        self.router = CocoRouter(settings, local_client=self.client)
         self.detector = detector if detector is not None else YoloDetector()
         self.firmware = MockFirmware()
         self.lock = Lock()
@@ -40,7 +42,7 @@ class Simulator:
         self.camera = CameraSession(on_timeout=self.camera_timeout)
         self.memory = memory if memory is not None else ConversationMemory(
             ':memory:' if settings.memory_path == ':memory:' else project_path(settings.memory_path))
-        self.graph = build_graph(self.client, settings, self.firmware, camera=self.camera, speaker=speaker, memory=self.memory)
+        self.graph = build_graph(self.router, settings, self.firmware, camera=self.camera, speaker=speaker, memory=self.memory)
         self.timeout_audio = {}
         self.observations = {}
         self.observation_lock = Lock()
@@ -201,8 +203,12 @@ class Simulator:
 
     def close(self):
         self.camera.stop()
-        self.client.close()
+        self.router.close()
         self.memory.close()
+
+    def select_inference_backend(self, backend):
+        with self.lock:
+            return self.router.select_backend(backend)
 
 
 def make_server(simulator, port=7860):
@@ -231,6 +237,8 @@ def make_server(simulator, port=7860):
                 self.reply((ROOT/'simulation/idle_sound.js').read_bytes(),content_type='text/javascript; charset=utf-8')
             elif path == "/api/status":
                 self.reply({"model": simulator.settings.model, "mode": "simulation",
+                            "ai_backend": simulator.router.backend,
+                            "cloud_available": simulator.router.cloud_configured,
                             "state": simulator.firmware.snapshot(), "camera": simulator.camera_status(),
                             "voice": simulator.voice_gate.status(), "stt": simulator.settings.whisper_model,
                             "stt_config":stt_runtime(simulator.settings),
@@ -283,6 +291,10 @@ def make_server(simulator, port=7860):
                                                   wake_authorized=decision["accepted"])
                 elif parsed.path == "/api/voice":
                     result = simulator.voice(body)
+                elif parsed.path == "/api/settings/ai-backend":
+                    payload = json.loads(body)
+                    selected = simulator.select_inference_backend(payload.get("backend"))
+                    result = {"ai_backend": selected, "cloud_available": simulator.router.cloud_configured}
                 elif parsed.path == "/api/transcribe":
                     result = simulator.listen(body)
                 elif parsed.path == "/api/frame":

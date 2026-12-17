@@ -33,8 +33,10 @@ def evaluate(settings, *, cases_path=None, repeats=3, output_dir=None,
         raise ValueError("Need test cases and a positive repeat count")
     if len({case['id'] for case in cases}) != len(cases):
         raise ValueError("Duplicate test IDs")
+    if any("target" in command for case in cases for command in case["expected"]["commands"]):
+        raise ValueError("This frozen evaluation set uses the v1.0 command contract; supply a reviewed v1.1 case set")
     for case in cases:
-        validate_output({"schema_version": "1.0", **case["expected"], "response": "Expected contract"})
+        validate_output({"schema_version": "1.1", **case["expected"], "response": "Expected contract"})
         if case.get("audio") and not workflow:
             raise ValueError("Audio tests require --workflow")
     settings = replace(settings, retries=0)

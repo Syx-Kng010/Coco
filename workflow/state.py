@@ -14,6 +14,7 @@ class CocoState(TypedDict, total=False):
     final_response: str
     attempts: int
     error: str
+    error_kind: str
     recoverable: bool
     timings_ms: dict[str, float]
     llm_usage: dict
@@ -24,6 +25,10 @@ class CocoState(TypedDict, total=False):
     captured_camera: dict
     semantic_audit: dict
     route_source: str
+    inference_backend: str
+    inference_provider: str
+    inference_model: str
+    inference_request_id: str
     wake_authorized: bool
     prompt_messages: list[dict]
     memory: dict

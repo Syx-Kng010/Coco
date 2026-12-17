@@ -5,6 +5,7 @@ conservative grammar, not an LLM claiming to audit another LLM.
 """
 import re
 from ai.prompt_builder import normalize, vision_requested
+from config.hardware_safety import servo_angle_limits
 
 DIGITS = {'khong': 0, 'mot': 1, 'hai': 2, 'ba': 3, 'bon': 4, 'tu': 4,
           'nam': 5, 'lam': 5, 'sau': 6, 'bay': 7, 'tam': 8, 'chin': 9}
@@ -45,7 +46,7 @@ def clean(text):
 
 
 def output(intent, commands=None, response='Coco đã hiểu yêu cầu.'):
-    return {'schema_version': '1.0', 'intent': intent, 'commands': commands or [], 'response': response}
+    return {'schema_version': '1.1', 'intent': intent, 'commands': commands or [], 'response': response}
 
 
 def parse_commands(text):
@@ -62,7 +63,10 @@ def parse_commands(text):
     for part in parts:
         parameters = {}
         move = re.fullmatch(r'(di toi|di thang|di len|di ve phia truoc|tien(?: len)?(?: phia)?(?: truoc)?|lui(?: lai)?(?: phia sau)?|di lui|quay(?: sang)? trai|re(?: sang)? trai|quay(?: sang)? phai|re(?: sang)? phai|dung(?: lai| yen| ngay)?)(?: (.+))?', part)
-        home = re.fullmatch(r'(bat|tat|mo|dong) (den|quat|cua)(?: (?:o )?phong (khach|ngu))?(?: lai)?', part)
+        door = re.fullmatch(r'(mo|dong) cua(?: chinh| ra vao)?', part)
+        pump = re.fullmatch(r'(bat|tat) (?:may )?bom(?: nuoc)?', part)
+        servo = re.fullmatch(r'(?:dat|chinh) (?:goc )?(?:cua )?servo (?:goc )?(' + NUMBER + r')\s*(?:do|°)', part)
+        unsupported_home = re.fullmatch(r'(?:bat|tat) (?:den|quat)(?: (?:o )?phong (?:khach|ngu))?', part)
         if move:
             verb, amount = move.groups()
             action = ('stop' if verb.startswith('dung') else 'backward' if 'lui' in verb else
@@ -83,20 +87,32 @@ def parse_commands(text):
                 if not 0 < value <= (180 if is_angle else 100):
                     return output('clarification', response='Giới hạn mô phỏng là 100 cm và 180 độ mỗi lệnh.')
                 parameters['angle_deg' if is_angle else 'distance_cm'] = value
-            commands.append({'target': 'robot', 'device': 'drive', 'action': action, 'parameters': parameters})
-        elif home:
-            verb, device, room = home.groups()
-            if (device == 'cua') != (verb in ('mo', 'dong')):
-                return None
-            if room:
-                parameters['room'] = {'khach': 'living_room', 'ngu': 'bedroom'}[room]
-            commands.append({'target': 'smart_home', 'device': {'den': 'light', 'quat': 'fan', 'cua': 'door'}[device],
-                             'action': {'bat': 'on', 'tat': 'off', 'mo': 'open', 'dong': 'close'}[verb], 'parameters': parameters})
+            commands.append({'device': 'drive', 'action': action, 'parameters': parameters})
+        elif door:
+            commands.append({'device': 'door_servo', 'action': 'open' if door[1] == 'mo' else 'close', 'parameters': {}})
+        elif pump:
+            commands.append({'device': 'water_pump', 'action': 'turn_on' if pump[1] == 'bat' else 'turn_off', 'parameters': {}})
+        elif servo:
+            limits = servo_angle_limits()
+            if limits is None:
+                return output('clarification', response='Chưa có giới hạn góc servo được cấu hình.')
+            try:
+                angle = number(servo[1])
+            except ValueError:
+                return output('clarification', response='Bạn nói lại góc servo bằng một con số rõ ràng nhé.')
+            if not limits[0] <= angle <= limits[1]:
+                return output('clarification', response='Góc nằm ngoài giới hạn servo đã cấu hình.')
+            commands.append({'device': 'door_servo', 'action': 'set_angle', 'parameters': {'angle': angle}})
+        elif unsupported_home:
+            if len(parts) > 1:
+                return output('clarification', response='Yêu cầu có thiết bị không được hỗ trợ; Coco chưa thực hiện lệnh nào.')
+            return output('unsupported', response='Coco không có actuator đèn hoặc quạt trong phần cứng đã cấu hình.')
         else:
             return None
-    if not commands or len(commands) > 4 or len({c['target'] for c in commands}) != 1:
+    domains = {'robot' if c['device'] == 'drive' else 'smart_home' for c in commands}
+    if not commands or len(commands) > 4 or len(domains) != 1:
         return output('clarification', response='Bạn nói tối đa bốn lệnh cùng nhóm robot hoặc thiết bị nhà nhé.')
-    return output('robot_control' if commands[0]['target'] == 'robot' else 'smart_home_control', commands)
+    return output('robot_control' if commands[0]['device'] == 'drive' else 'smart_home_control', commands)
 
 
 def audit(text, proposed):

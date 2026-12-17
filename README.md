@@ -2,6 +2,10 @@
 
 Coco is a local AI companion and robot software project. The current application is a **simulation harness**: commands are validated and executed by mock firmware, not physical controllers. See [project context](project_context.md), [architecture map](docs/architecture-map.md), [intended hardware design](info.md) and [communication status](communication/README.md).
 
+The active AI output contract is [Output Schema v1.1](docs/output-schema-v1.1.md). Sensor telemetry has a separate schema and is never emitted as actuator commands.
+
+The existing Simulation UI can select Local AI or Cloud AI for the inference step. Microphone capture, wake/STT, Coco workflow, TTS, conversation memory, Schema v1.1 validation, Semantic Audit and MockFirmware remain in the same runtime. The Cloudflare Worker is deployed at `https://coco-cloud-backup.coco-cloud-backup-worker.workers.dev`; the server-side `.env` holds the matching endpoint/device configuration and remains ignored with restricted file permissions. Secrets must not be added to browser code, firmware, Git or documentation. The Worker health and a real Groq candidate have been verified through Coco's common validation/audit/mock path. See [Cloud inference integration](docs/cloud-inference-routing.md) for the current status and rate-limit caveats.
+
 ## Galaxy Z Flip5: Termux + Ubuntu proot
 
 The application Python runtime is Python 3.12 inside Ubuntu 24.04 ARM64 via `proot-distro`. `llama-server` runs as a native Termux binary. Do not invoke `.venv-termux/bin/python` directly from native Termux.
@@ -23,7 +27,7 @@ Start the simulation service:
 sh scripts/run_termux.sh --stt-threads 4
 ```
 
-The launcher currently selects Qwen3 0.6B, Whisper small int8, Piper natural style, YOLOv8n, the local fast router and in-memory conversation storage. Model environment variables can override some selections. It dispatches only to simulation. The launcher’s `TTS_STYLE=natural` and `MEMORY_PATH=:memory:` override general settings; persistent SQLite memory is therefore not the Termux launcher default.
+The launcher currently selects Qwen3 0.6B, Whisper small int8, Piper natural style, YOLOv8n, the local fast router and in-memory conversation storage. Model environment variables can override some selections. It dispatches only to simulation. For a Cloud command test that must reach the selected LLM, start with `COCO_FAST_ROUTER=0 sh scripts/run_termux.sh --stt-threads 4`; the default remains `1`, preserving Local fast routing. The launcher’s `TTS_STYLE=natural` and `MEMORY_PATH=:memory:` override general settings; persistent SQLite memory is therefore not the Termux launcher default.
 
 When the service is ready, open `http://127.0.0.1:7860` in a browser and grant microphone permission if using voice input. Say “cô cô” to pass the wake gate; it checks local STT text, not a dedicated acoustic keyword model. Camera use is request-driven and its session expires after 30 seconds. A UI/fixture test does not verify the phone’s physical camera path.
 

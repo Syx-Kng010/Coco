@@ -46,15 +46,15 @@ def build_messages(transcript: str, context: dict, variant: str = "xml") -> list
         raise ValueError("Unknown prompt variant")
     if variant == "xml_examples":
         examples = [
-            ("Lùi lại", "robot_control", [{"target": "robot", "device": "drive", "action": "backward", "parameters": {}}], "Mình sẽ lùi lại."),
-            ("Bật đèn phòng ngủ", "smart_home_control", [{"target": "smart_home", "device": "light", "action": "on", "parameters": {"room": "bedroom"}}], "Mình sẽ bật đèn phòng ngủ."),
+            ("Lùi lại", "robot_control", [{"device": "drive", "action": "backward", "parameters": {}}], "Mình sẽ lùi lại."),
+            ("Mở cửa", "smart_home_control", [{"device": "door_servo", "action": "open", "parameters": {}}], "Mình sẽ mở cửa."),
             ("Bạn là ai?", "conversation", [], "Mình là Coco."),
             ("Đừng tiến lên", "clarification", [], "Mình sẽ không di chuyển."),
             ("Bay lên", "unsupported", [], "Mình chưa hỗ trợ bay."),
         ]
         prompt += "\n<examples>"
         for request, intent, commands, response in examples:
-            example = {"schema_version": "1.0", "intent": intent, "commands": commands, "response": response}
+            example = {"schema_version": "1.1", "intent": intent, "commands": commands, "response": response}
             prompt += "\n<example><user>" + escape(request) + "</user><assistant>" + escape(
                 json.dumps(example, ensure_ascii=False)) + "</assistant></example>"
         prompt += "\n</examples>"
@@ -81,7 +81,7 @@ def runtime_messages(transcript, context, settings):
         if not personal and re.search(r'\b(?:toi|minh|to)\b.*\b(?:ten|thich)\b|\bten (?:cua )?toi\b',normalize(turn['user'])):
             continue
         history.extend([{'role':'user','content':turn['user']},
-                        {'role':'assistant','content':json.dumps({'schema_version':'1.0',
+                        {'role':'assistant','content':json.dumps({'schema_version':'1.1',
                             'intent':'conversation','commands':[], 'response':turn['assistant']},ensure_ascii=False)}])
     messages[1:1]=history
     return messages

@@ -32,15 +32,27 @@ def resolve_local(text, context):
         return output('conversation', response=f'Bây giờ là {now.hour} giờ {now.minute:02d} phút.')
     if re.search(r'\b(thoi tiet|nhiet do|do am|pin)\b', text):
         return output('conversation', response='Coco chưa có dữ liệu cảm biến này trong mô phỏng.')
-    if re.search(r'\b(den|quat|cua)\b', text) and re.search(r'\b(dang|kiem tra|do sang|bao nhieu)\b', text):
-        device = 'light' if 'den' in text else 'fan' if 'quat' in text else 'door'
-        room = 'bedroom' if 'phong ngu' in text else 'living_room'
-        data = context['state']['smart_home'].get(f'{device}:{room}')
+    if re.search(r'\b(den|nhiet do|do am|muc nuoc|bon nuoc|cua|luu luong)\b', text) and re.search(r'\b(dang|kiem tra|do sang|bao nhieu|trang thai)\b', text):
+        sensor_name = next((name for words, name in (
+            (('do sang', 'den'), 'light_sensor'),
+            (('nhiet do', 'do am'), 'environment_sensor'),
+            (('muc nuoc', 'bon nuoc'), 'tank_distance_sensor'),
+            (('cua',), 'door_distance_sensor'),
+            (('luu luong',), 'flow_sensor'),
+        ) if any(word in text for word in words)), None)
+        if sensor_name:
+            reading = context['state'].get('sensors', {}).get(sensor_name, {'value': None, 'status': 'unavailable'})
+            if reading.get('status') != 'ok' or reading.get('value') is None:
+                return output('conversation', response='Coco chưa có dữ liệu cảm biến tin cậy.')
+            return output('conversation', response=f"Giá trị {sensor_name} hiện có là {reading['value']}.")
+        if 'quat' in text:
+            return output('unsupported', response='Coco không có actuator quạt trong phần cứng đã cấu hình.')
+        actuator = 'door_servo' if 'cua' in text else 'water_pump'
+        data = context['state']['smart_home'].get(actuator)
         if not data:
-            return output('conversation', response='Chưa có thiết bị đó trong mô phỏng.')
-        if 'do sang' in text and 'brightness_percent' in data:
-            return output('conversation', response=f"Độ sáng hiện là {data['brightness_percent']} phần trăm.")
-        return output('conversation', response='Thiết bị đang ' + {'on': 'bật', 'off': 'tắt', 'open': 'mở', 'close': 'đóng'}[data['state']] + '.')
+            return output('conversation', response='Chưa có trạng thái actuator trong mô phỏng.')
+        state = data['state']
+        return output('conversation', response=f"Actuator đang {state}.")
     if text in ('xin chao', 'chao', 'chao ban', 'ban la ai'):
         return output('conversation', response='Chào bạn, mình là Coco, robot quản gia trong mô phỏng.')
     return parse_commands(text)

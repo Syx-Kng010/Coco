@@ -15,6 +15,9 @@ class LLMResult:
     prompt_tokens: int = 0
     completion_tokens: int = 0
     timings: dict = field(default_factory=dict)
+    provider: str = "local"
+    model: str = ""
+    request_id: str = ""
 
 
 class InferenceError(RuntimeError):
@@ -57,7 +60,7 @@ class LlamaClient:
         return LLMResult(message.content, elapsed,
                          usage.prompt_tokens if usage else 0,
                          usage.completion_tokens if usage else 0,
-                         getattr(result, "timings", None) or {})
+                         getattr(result, "timings", None) or {}, "local", self.settings.model)
 
     def close(self):
         self.client.close()

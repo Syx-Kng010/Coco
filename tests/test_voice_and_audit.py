@@ -29,7 +29,7 @@ def test_explicit_amount_is_preserved_without_llm(text, key, value):
     ('Lùi 20 cm', output('forward', parameters={'distance_cm': 20})),
     ('Đừng tiến lên', output('forward')),
     ('Nếu tôi nói tiến 20 cm thì sao?', output('forward', parameters={'distance_cm': 20})),
-    ('Bật điều hòa', output('on', intent='smart_home_control', target='smart_home', device='light')),
+    ('Bật điều hòa', output('turn_on', intent='smart_home_control', device='water_pump')),
     ('Tiến 20 cm và quay trái 90 độ', output('forward', parameters={'distance_cm': 20})),
 ])
 def test_semantic_audit_rejects_omissions_negation_and_wrong_commands(text, proposal):
@@ -142,7 +142,7 @@ def test_spoken_seven_is_not_mistaken_for_fly():
 
 def test_dropped_entire_command_is_an_audit_failure():
     firmware = MockFirmware()
-    result = build_graph(FakeClient({'schema_version':'1.0','intent':'conversation','commands':[],'response':'OK'}),
+    result = build_graph(FakeClient({'schema_version':'1.1','intent':'conversation','commands':[],'response':'OK'}),
                          Settings(), firmware).invoke({'transcript':'Tiến 20 cm'})
     assert not result['semantic_audit']['passed']
     assert not firmware.history
