@@ -14,6 +14,7 @@ from simulation.mock_firmware import MockFirmware
 from simulation.web import Simulator, make_server
 from tests.test_safety import output
 from workflow.graph import build_graph
+from ai.prompt_builder import runtime_messages
 
 
 def cloud_settings(**overrides):
@@ -111,6 +112,49 @@ def test_coco_router_cloud_uses_the_same_validator_audit_and_mock_dispatcher():
     assert validate_output(result["final_output"]).schema_version == "1.1"
 
 
+def test_cloud_backend_bypasses_termux_fast_router_and_calls_cloud_llm():
+    calls = []
+
+    class Local:
+        def generate(self, *_):
+            raise AssertionError("Cloud selection must not call Local AI")
+        def close(self):
+            pass
+
+    class Cloud:
+        configured = True
+        def generate(self, transcript, context):
+            calls.append((transcript, context.get("persona")))
+            return LLMResult(json.dumps({"schema_version": "1.1", "intent": "conversation",
+                "commands": [], "response": "Tao là Rô."}), 2,
+                provider="test-cloud", model="test-model", request_id="req-cloud")
+        def close(self):
+            pass
+
+    settings = Settings(fast_router=True)
+    router = CocoRouter(settings, local_client=Local(), cloud_client=Cloud())
+    router.select_backend("cloud")
+    try:
+        result = build_graph(router, settings, MockFirmware(), speaker=lambda *_: None).invoke({"transcript": "xin chào"})
+        assert len(calls) == 1
+        assert calls[0] == ("xin chào", "roro")
+        assert result["route_source"] == "llm"
+        assert result["inference_backend"] == "cloud"
+        assert result["inference_provider"] == "test-cloud"
+        assert result["final_response"].startswith("Tao là Rô.")
+    finally:
+        router.close()
+
+
+def test_cloud_prompt_establishes_roro_identity_over_coco_default():
+    messages = runtime_messages("Bạn là ai?", {"persona": "roro"},
+                                Settings(prompt_variant="vietnamese", fast_router=True))
+    system = messages[0]["content"]
+    assert "Bạn là Rô" in system
+    assert "không phải Cô cô" in system
+    assert "Tao là Rô" in system
+
+
 @pytest.mark.parametrize("candidate", [
     {"schema_version": "1.0", "intent": "smart_home_control", "commands": [], "response": "bad version"},
     output("turn_on", intent="smart_home_control", device="light_sensor"),
@@ -146,6 +190,15 @@ def test_router_refuses_cloud_selection_without_configured_backend():
         router.select_backend("cloud")
     assert router.backend == "local"
     router.close()
+
+
+@pytest.mark.parametrize("health_status", ["ok", "ready"])
+def test_router_accepts_worker_health_status(health_status):
+    transport = httpx.MockTransport(lambda request: httpx.Response(200, json={"status": health_status}))
+    with httpx.Client(transport=transport) as http:
+        router = CocoRouter(cloud_settings(), cloud_client=CloudBackendClient(cloud_settings(), http_client=http))
+        assert router.cloud_healthy()
+        router.close()
 
 
 def test_cloud_can_use_free_local_piper_without_google_tts_key():
@@ -211,7 +264,7 @@ def test_cloud_inference_failure_switches_local_without_replaying_request(monkey
     try:
         result = app.chat('Xin chào')
         assert app.router.backend == 'local'
-        assert result['final_response'] == 'Tao mất kết nối rồi, từ giờ mày sẽ phải nói chuyện với thằng thằng đệ Cô cô của tao'
+        assert result['final_response'] == 'Tao mất kết nối rồi, từ giờ mày sẽ phải nói chuyện với Cô Cô, con đệ của tao'
         assert result['final_output']['commands'] == []
         assert app.firmware.history == []
     finally:

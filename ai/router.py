@@ -47,7 +47,7 @@ class CocoRouter:
         health = urlunsplit((parts.scheme, parts.netloc, '/v1/health', '', ''))
         try:
             response = self.cloud_client.client.get(health, timeout=min(self.settings.cloud_timeout, 5))
-            return response.status_code == 200 and response.json().get('status') == 'ok'
+            return response.status_code == 200 and response.json().get('status') in {'ok', 'ready'}
         except Exception:
             return False
 

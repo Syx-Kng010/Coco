@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 import worker from "../src/index.js";
-import { COCO_OUTPUT_SCHEMA } from "../src/index.js";
+import { COCO_OUTPUT_SCHEMA, messagesFor } from "../src/index.js";
 
 const env = {
   PROVIDER: "groq",
@@ -93,7 +93,10 @@ test("valid fallback returns configured model and parsed candidate JSON", async 
     assert.deepEqual(outbound.body.response_format.json_schema.schema.properties.commands.items.required, ["device", "action", "parameters"]);
     assert.equal(outbound.body.max_tokens, 768);
     assert.match(outbound.body.messages[0].content, /up to 1500 characters/);
-    assert.match(outbound.body.messages[0].content, /uses tao for self and mày for the user/);
+    assert.match(outbound.body.messages[0].content, /always use tao for self and mày for the user/);
+    assert.match(outbound.body.messages[0].content, /Identity is Rô, not Coco and not Roro/);
+    assert.match(outbound.body.messages[0].content, /introduce yourself as “Tao là Rô”/);
+    assert.match(outbound.body.messages[0].content, /Use this turn's humor style:/);
     const userMessage = JSON.parse(outbound.body.messages[1].content);
     assert.equal(userMessage.context.conversation.facts.user_name, "An");
     assert.equal(userMessage.context.detections[0].label, "cup");
@@ -101,6 +104,24 @@ test("valid fallback returns configured model and parsed candidate JSON", async 
   } finally {
     globalThis.fetch = priorFetch;
   }
+});
+
+test("Roro receives varied humor prompts while local persona has its separate identity", () => {
+  const variants = new Set();
+  for (let index = 0; index < 12; index += 1) {
+    const messages = messagesFor({
+      ...payload(), request_id: `style-${index}`, context: { persona: "roro" },
+    });
+    const match = messages[0].content.match(/Use this turn's humor style: ([^.]+)\./);
+    assert.ok(match);
+    variants.add(match[1]);
+  }
+  assert.ok(variants.size > 1);
+  const localPrompt = messagesFor({
+    ...payload(), context: { persona: "coco" },
+  })[0].content;
+  assert.match(localPrompt, /Identity is Cô cô/);
+  assert.match(localPrompt, /call Cloud AI Rô/);
 });
 
 test("authentication, request schema version, and request validation are enforced", async () => {

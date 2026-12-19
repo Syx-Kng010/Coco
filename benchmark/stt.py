@@ -135,8 +135,16 @@ def main():
     args.output.mkdir(parents=True, exist_ok=True)
     cases = load_cases(args.data)
     profiles = json.loads(args.profiles.read_text())
-    artifact_paths = {ROOT / profile['model'] / filename for profile in profiles
-                      for filename in ('config.json', 'model.bin', 'tokenizer.json')}
+    artifact_paths = set()
+    for profile in profiles:
+        model_dir = ROOT / profile['model']
+        required = {model_dir / 'config.json', model_dir / 'model.bin'}
+        missing = [str(path) for path in required if not path.is_file()]
+        if missing:
+            raise FileNotFoundError(f"Incomplete CTranslate2 model: {', '.join(missing)}")
+        artifact_paths.update(required)
+        artifact_paths.update(path for name in ('tokenizer.json', 'vocabulary.json', 'preprocessor_config.json')
+                              if (path := model_dir / name).is_file())
     artifact_paths.update(ROOT / profile['decoder_lm'] for profile in profiles if profile.get('decoder_lm'))
     source_paths = [ROOT / name for name in ('benchmark/stt.py', 'ai/stt_decoder.py', 'config/settings.py')]
     hashes = {str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()

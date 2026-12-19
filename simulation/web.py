@@ -68,20 +68,20 @@ class Simulator:
             self.router.select_backend('cloud')
 
     def _monitor_cloud(self):
-        while not self._stop_health.wait(15):
+        while not self._stop_health.wait(5):
             healthy = self.router.cloud_healthy()
             if (healthy and self.router.backend == 'local' and
                     monotonic() >= max(self._cloud_retry_after, self.router.cloud_suspended_until)):
                 try:
                     self.router.select_backend('cloud')
-                    notice = 'Tôi phải đi rồi, chúc mừng ngài được gặp lại đại ca Rô rô của tôi'
+                    notice = 'Tôi phải đi rồi, chúc mừng ngài được gặp lại đại ca Rô của tôi'
                     self._speak_switch(notice, 'cloud')
                     self.switch_notice = notice
                 except ValueError:
                     pass
             elif not healthy and self.router.backend == 'cloud':
                 self.router.select_backend('local')
-                notice = 'Tao mất kết nối rồi, từ giờ mày sẽ phải nói chuyện với thằng thằng đệ Cô cô của tao'
+                notice = 'Tao mất kết nối rồi, từ giờ mày sẽ phải nói chuyện với Cô Cô, con đệ của tao'
                 self._speak_switch(notice, 'local')
                 self.switch_notice = notice
 
@@ -147,7 +147,7 @@ class Simulator:
             self.router.select_backend('local')
             self._cloud_retry_after = monotonic() + 60
             self.router.suspend_cloud(60)
-            notice = 'Tao mất kết nối rồi, từ giờ mày sẽ phải nói chuyện với thằng thằng đệ Cô cô của tao'
+            notice = 'Tao mất kết nối rồi, từ giờ mày sẽ phải nói chuyện với Cô Cô, con đệ của tao'
             self.switch_notice = ''  # The transition is already returned as this job's response.
             result['final_output']['response'] = notice
             result['final_response'] = notice
@@ -261,7 +261,7 @@ class Simulator:
                 self.router.select_backend('local')
                 self._cloud_retry_after = monotonic() + 60
                 self.router.suspend_cloud(60)
-                notice = 'Tao mất kết nối rồi, từ giờ mày sẽ phải nói chuyện với thằng thằng đệ Cô cô của tao'
+                notice = 'Tao mất kết nối rồi, từ giờ mày sẽ phải nói chuyện với Cô Cô, con đệ của tao'
                 self._speak_switch(notice, 'local')
                 self.switch_notice = notice
                 detections = self.detector.detect(body)
@@ -306,7 +306,7 @@ class Simulator:
                 self.router.select_backend('local')
                 self._cloud_retry_after = monotonic() + 60
                 self.router.suspend_cloud(60)
-                notice = 'Tao mất kết nối rồi, từ giờ mày sẽ phải nói chuyện với thằng thằng đệ Cô cô của tao'
+                notice = 'Tao mất kết nối rồi, từ giờ mày sẽ phải nói chuyện với Cô Cô, con đệ của tao'
                 self._speak_switch(notice, 'local')
                 self.switch_notice = notice
                 text = transcribe(str(wav), self.settings, backend='local')
@@ -328,7 +328,34 @@ class Simulator:
 
     def select_inference_backend(self, backend):
         with self.lock:
-            return self.router.select_backend(backend)
+            previous = self.router.backend
+            selected = self.router.select_backend(backend)
+            if selected != previous:
+                if selected == 'cloud':
+                    notice = 'Tôi phải đi rồi, chúc mừng ngài được gặp lại đại ca Rô của tôi'
+                else:
+                    notice = 'Tao mất kết nối rồi, từ giờ mày sẽ phải nói chuyện với Cô Cô, con đệ của tao'
+                    self._cloud_retry_after = monotonic() + 60
+                self._speak_switch(notice, selected)
+                self.switch_notice = notice
+            return selected
+
+    def status(self):
+        cloud = self.router.backend == 'cloud'
+        return {"model": self.settings.model, "mode": "simulation",
+                "websocket_port": self.websocket_port,
+                "ai_backend": self.router.backend,
+                "cloud_available": self.router.cloud_configured,
+                "state": self.firmware.snapshot(), "camera": self.camera_status(),
+                "voice": self.voice_gate.status(),
+                "stt": self.settings.cloud_stt_model if cloud else self.settings.whisper_model,
+                "stt_config": ({'backend': 'groq', 'model': self.settings.cloud_stt_model} if cloud
+                               else stt_runtime(self.settings)),
+                "tts": ('Google Cloud TTS' if self.settings.cloud_tts_configured else 'Piper local (cartoon)')
+                       if cloud else self.settings.tts_backend,
+                'tts_style': 'Rô · Chirp 3 HD' if cloud else self.settings.tts_style,
+                'memory': self.memory.snapshot(), 'fast_router': self.settings.fast_router,
+                'switch_notice': self.take_switch_notice()}
 
 
 def make_server(simulator, port=7860):
@@ -336,7 +363,8 @@ def make_server(simulator, port=7860):
         timeout = 40
 
         def log_message(self, format, *args):
-            if self.path != "/api/camera" and not self.path.startswith("/api/jobs/"):
+            path = getattr(self, "path", "")
+            if path != "/api/camera" and not path.startswith("/api/jobs/"):
                 super().log_message(format, *args)
 
         def reply(self, data, status=200, content_type="application/json; charset=utf-8"):
@@ -356,21 +384,7 @@ def make_server(simulator, port=7860):
             elif path == '/idle-sound.js':
                 self.reply((ROOT/'simulation/idle_sound.js').read_bytes(),content_type='text/javascript; charset=utf-8')
             elif path == "/api/status":
-                cloud = simulator.router.backend == 'cloud'
-                self.reply({"model": simulator.settings.model, "mode": "simulation",
-                            "websocket_port": simulator.websocket_port,
-                            "ai_backend": simulator.router.backend,
-                            "cloud_available": simulator.router.cloud_configured,
-                            "state": simulator.firmware.snapshot(), "camera": simulator.camera_status(),
-                            "voice": simulator.voice_gate.status(),
-                            "stt": simulator.settings.cloud_stt_model if cloud else simulator.settings.whisper_model,
-                            "stt_config":({'backend':'groq','model':simulator.settings.cloud_stt_model} if cloud
-                                          else stt_runtime(simulator.settings)),
-                            "tts":('Google Cloud TTS' if simulator.settings.cloud_tts_configured else 'Piper local (cartoon)')
-                                  if cloud else simulator.settings.tts_backend,
-                            'tts_style':'Roro · Chirp 3 HD' if cloud else simulator.settings.tts_style,
-                            'memory':simulator.memory.snapshot(), "fast_router": simulator.settings.fast_router,
-                            'switch_notice': simulator.take_switch_notice()})
+                self.reply(simulator.status())
             elif path == '/api/memory':
                 self.reply(simulator.memory.snapshot())
             elif path.startswith("/api/jobs/"):
@@ -421,7 +435,8 @@ def make_server(simulator, port=7860):
                 elif parsed.path == "/api/settings/ai-backend":
                     payload = json.loads(body)
                     selected = simulator.select_inference_backend(payload.get("backend"))
-                    result = {"ai_backend": selected, "cloud_available": simulator.router.cloud_configured}
+                    result = {"ai_backend": selected, "cloud_available": simulator.router.cloud_configured,
+                              "switch_notice": simulator.take_switch_notice()}
                 elif parsed.path == "/api/transcribe":
                     result = simulator.listen(body)
                 elif parsed.path == "/api/frame":

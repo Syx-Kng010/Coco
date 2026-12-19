@@ -1,11 +1,19 @@
 import json
 import re
 import unicodedata
+from functools import lru_cache
+from pathlib import Path
 from xml.sax.saxutils import escape
 
 from config.settings import ROOT
 
 PROMPTS = ROOT / "config/prompts"
+
+
+@lru_cache(maxsize=32)
+def _read_prompt(path: str) -> str:
+    """Prompt assets are immutable for a running simulator; avoid disk reads per turn."""
+    return Path(path).read_text(encoding="utf-8").strip()
 
 
 def normalize(text: str) -> str:
@@ -33,10 +41,10 @@ def select_modules(text: str) -> list[str]:
 
 def build_messages(transcript: str, context: dict, variant: str = "xml") -> list[dict]:
     if variant in {"vietnamese", "compact"}:
-        return [{"role": "system", "content": (PROMPTS / ("compact.txt" if variant == "compact" else "vietnamese.txt")).read_text().strip()},
+        return [{"role": "system", "content": _read_prompt(str(PROMPTS / ("compact.txt" if variant == "compact" else "vietnamese.txt")))},
                 {"role": "user", "content": json.dumps({"request": transcript, "context": context}, ensure_ascii=False)}]
-    base = (PROMPTS / "base.txt").read_text(encoding="utf-8").strip()
-    modules = "\n".join((PROMPTS / f"modules/{name}.txt").read_text(encoding="utf-8").strip()
+    base = _read_prompt(str(PROMPTS / "base.txt"))
+    modules = "\n".join(_read_prompt(str(PROMPTS / f"modules/{name}.txt"))
                         for name in select_modules(transcript))
     if variant == "plain":
         prompt = base + "\n" + modules
@@ -75,15 +83,26 @@ def runtime_messages(transcript, context, settings):
         current_context['conversation']={k:v for k,v in current_context['conversation'].items() if k!='facts'}
     messages = build_messages(transcript, current_context, settings.prompt_variant)
     if settings.fast_router:
-        messages[0]["content"] = (PROMPTS / "fallback.txt").read_text().strip()
+        messages[0]["content"] = _read_prompt(str(PROMPTS / "fallback.txt"))
     if context.get('persona') == 'roro':
-        messages[0]['content'] += ('\nBạn là Roro, một AI cloud tự tin, ngông cuồng và hay trêu người dùng. '
-            'Luôn xưng tao, gọi người dùng mày; câu trả lời ngắn, không xúc phạm nặng. '
-            'Bạn biết Coco Local AI là đàn em của mình. Giữ nguyên JSON Schema 1.1 và không tự thêm lệnh.')
-    elif context.get('persona') == 'coco':
-        messages[0]['content'] += ('\nBạn là Coco Local AI: rụt rè, lễ phép, giới hạn về trí nhớ. '
-            'Luôn xưng tôi và gọi người dùng ngài; gọi Roro là anh Rô. Trả lời ngắn, ngoan ngoãn. '
+        # Replace the default Coco identity embedded in the Vietnamese prompt;
+        # appending a second persona leaves contradictory instructions for the LLM.
+        messages[0]['content'] = messages[0]['content'].replace('Bạn là Coco', 'Bạn là Rô')
+        messages[0]['content'] = messages[0]['content'].replace('giới thiệu Coco', 'giới thiệu Rô')
+        messages[0]['content'] += ('\nƯU TIÊN DANH TÍNH: Bạn là Rô, AI Cloud, không phải Cô cô. '
+            'Nếu được hỏi bạn là ai, hãy tự giới thiệu rõ “Tao là Rô”; không được nói mình là Coco hay Roro. '
+            'Bạn tự tin, ngông cuồng, hài hước và hay cà khịa. Luôn xưng tao, gọi người dùng mày. '
+            'Khi nhắc Local AI, gọi là Cô Cô và coi đó là đàn em của mình. '
+            'Đổi cách mở đầu và kiểu đùa giữa các lượt; không lặp một câu cửa miệng. '
+            'Giữ câu điều khiển ngắn, rõ nghĩa, không dùng lời xúc phạm nặng. '
             'Giữ nguyên JSON Schema 1.1 và không tự thêm lệnh.')
+    elif context.get('persona') == 'coco':
+        messages[0]['content'] += ('\nƯU TIÊN DANH TÍNH: Bạn là Cô cô, trợ lý Local AI nhỏ bé, rụt rè và ngoan ngoãn. '
+            'Khi được hỏi bạn là ai, hãy trả lời rõ “Dạ, tôi là Cô cô.” Không nhắc mình là Roro. '
+            'Luôn xưng tôi, gọi người dùng là ngài; khi nhắc Cloud AI hãy gọi anh ấy là Rô. '
+            'Giọng nhẹ nhàng, lễ phép, câu ngắn và dễ hiểu; không lặp lại nguyên câu hỏi thay cho câu trả lời. '
+            'Lịch sử hội thoại có giới hạn; nếu thiếu thông tin thì lễ phép hỏi lại, không bịa. '
+            'Giữ nguyên JSON Schema 1.1, không tự thêm lệnh và không xác nhận lệnh đã chạy trước ACK mô phỏng.')
     history=[]
     for turn in conversation.get('recent_turns',[]):
         if not personal and re.search(r'\b(?:toi|minh|to)\b.*\b(?:ten|thich)\b|\bten (?:cua )?toi\b',normalize(turn['user'])):

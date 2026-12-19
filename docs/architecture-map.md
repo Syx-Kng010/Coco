@@ -28,7 +28,7 @@ The application safety path is Python-owned: model output is untrusted and must 
 ## 3. Entry Points and Startup Sequence
 
 - **CLI request:** [`main.py`](../main.py), `main()`: parse `--text` or `--audio`, load `Settings.from_env()`, create `LlamaClient` and `ConversationMemory`, build graph, invoke it, print final Coco JSON. `--detections`, `--tts`, `--play` and `--report` are optional. The CLI closes client and memory in `finally`.
-- **Web service (normal launcher):** [`scripts/run_simulation.py`](../scripts/run_simulation.py), `main()`: load settings, verify pinned model artifact size/hash, check local ports, start llama service, optionally initialize Faster Whisper or start Whisper.cpp server, create `Simulator`, bind HTTP on loopback port 7860 and the browser realtime WebSocket on loopback port 7861. Job progress and camera frames use the persistent WebSocket; HTTP remains the fallback and handles one-shot inputs. Cleanup closes both servers, simulator and child processes.
+- **Web service (normal launcher):** [`scripts/run_simulation.py`](../scripts/run_simulation.py), `main()`: load settings, verify pinned model artifact size/hash, check local ports, start llama service, optionally initialize Faster Whisper or start Whisper.cpp server, create `Simulator`, bind HTTP on loopback port 7860 and the browser realtime WebSocket on loopback port 7861. Browser API traffic (text/audio input, status, settings, memory, job updates, camera frames/status, and TTS audio) uses the persistent WebSocket; HTTP serves the page/static assets and retains API routes for compatibility. Cleanup closes both servers, simulator and child processes.
 - **Web service (direct):** [`simulation/web.py`](../simulation/web.py), `main()`: create `Simulator(Settings.from_env())` and HTTP server; skips the model-pin and service startup sequence performed by `scripts/run_simulation.py`.
 - **Termux:** [`scripts/run_termux.sh`](../scripts/run_termux.sh) enters Ubuntu via `proot-distro` and invokes the simulation runner. It does not enable hardware transport.
 
@@ -112,7 +112,7 @@ flowchart TD
       D --> E[optional --play via ffplay]
     end
     subgraph Web
-      F[POST /api/voice bytes] --> G[listen: validate or ffmpeg normalize]
+      F[WebSocket binary audio upload] --> G[listen: validate or ffmpeg normalize]
       G --> H[transcribe]
       H --> I[VoiceGate.accept]
       I -->|accepted| J[submit async job to workflow]

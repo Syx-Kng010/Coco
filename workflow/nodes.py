@@ -48,7 +48,9 @@ def make_nodes(client, settings, firmware, transcriber, speaker, camera, memory)
 
     def context_node(state):
         backend = getattr(client, "backend", None)
-        context = {"mode": "simulation", "state": firmware.snapshot(),
+        shared_state = firmware.snapshot()
+        context = {"mode": "simulation", "state": shared_state,
+                   "smart_home": shared_state["smart_home"],
                    "local_time": datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).isoformat(),
                    "weather": "unavailable_offline", 'remembered':memory.observe(state['transcript']),
                    'conversation':memory.snapshot()}
@@ -91,10 +93,12 @@ def make_nodes(client, settings, firmware, transcriber, speaker, camera, memory)
     def router_node(state):
         if state.get("camera_control"):
             return {"raw_content": json.dumps(state["validated_output"], ensure_ascii=False), "route_source": "camera"}
-        proposal = resolve_local(state["transcript"], state["context"]) if settings.fast_router else None
+        # Cloud selection must invoke the configured Cloud LLM. Keep the fast
+        # deterministic path for Local AI, but do not let it impersonate Cloud.
+        backend = getattr(client, "backend", "local")
+        proposal = resolve_local(state["transcript"], state["context"]) if settings.fast_router and backend != "cloud" else None
         if proposal:
             return {"raw_content": json.dumps(proposal, ensure_ascii=False), "route_source": "rules"}
-        backend = getattr(client, "backend", "local")
         return {"route_source": "llm", "inference_backend": backend,
                 "prompt_messages": runtime_messages(state["transcript"], state["context"], settings)}
 

@@ -1,5 +1,7 @@
 from ai.conversation_memory import ConversationMemory, PersonaMemory
+from ai.prompt_builder import runtime_messages
 from ai.voice_gate import VoiceGate
+from config.settings import Settings
 
 
 def test_voice_gate_uses_separate_coco_and_roro_wake_words():
@@ -26,3 +28,12 @@ def test_persona_memories_do_not_share_turns_or_facts():
     profile[0] = 'cloud'
     assert memory.snapshot()['facts']['user_name'] == 'Bình'
     memory.close()
+
+
+def test_local_persona_prompt_uses_coco_name_and_refers_to_roro_as_ro():
+    messages = runtime_messages('Bạn là ai?', {'persona': 'coco'},
+                                Settings(prompt_variant='vietnamese', fast_router=True))
+    prompt = messages[0]['content']
+    assert 'Bạn là Cô cô' in prompt
+    assert 'Dạ, tôi là Cô cô.' in prompt
+    assert 'gọi anh ấy là Rô' in prompt

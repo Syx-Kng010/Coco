@@ -1,4 +1,6 @@
 import json
+from copy import deepcopy
+from functools import lru_cache
 from typing import Literal
 
 from jsonschema import Draft202012Validator
@@ -78,8 +80,14 @@ class CocoOutput(BaseModel):
         return self
 
 
+@lru_cache(maxsize=1)
+def _schema_template():
+    return json.loads((ROOT / "config/coco_schema.json").read_text(encoding="utf-8"))
+
+
 def load_schema():
-    schema = json.loads((ROOT / "config/coco_schema.json").read_text(encoding="utf-8"))
+    # Return a fresh object: inference narrows a per-request copy for fast-router fallback.
+    schema = deepcopy(_schema_template())
     limits = servo_angle_limits()
     servo_branch = next(
         branch for branch in schema["properties"]["commands"]["items"]["oneOf"]
