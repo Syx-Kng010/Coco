@@ -26,7 +26,7 @@ from ai.tts_engine import synthesize
 from ai.whisper_engine import stt_runtime, transcribe
 from ai.yolo_engine import YoloDetector
 from config.settings import ROOT, Settings, project_path
-from simulation.mock_firmware import MockFirmware
+from communication.mqtt_firmware import create_firmware
 from workflow.graph import build_graph
 
 
@@ -39,7 +39,7 @@ class Simulator:
         self.router = CocoRouter(settings, local_client=self.client)
         self.detector = detector
         self.detector_lock = Lock()
-        self.firmware = MockFirmware()
+        self.firmware = create_firmware(settings)
         self.lock = Lock()
         self.speaker = speaker
         self.audio = ROOT / "output/ui"

@@ -13,13 +13,17 @@ ROBOT_ACTIONS = {"forward", "backward", "turn_left", "turn_right", "stop"}
 SMART_HOME_ACTIONS = {
     "door_servo": {"open", "close", "set_angle"},
     "water_pump": {"turn_on", "turn_off"},
+    "main_light": {"turn_on", "turn_off"},
+    "fan": {"turn_on", "turn_off"},
+    "outlet": {"turn_on", "turn_off"},
+    "auto_mode": {"turn_on", "turn_off"},
 }
 
 
 class Command(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True, frozen=True)
 
-    device: Literal["drive", "door_servo", "water_pump"]
+    device: Literal["drive", "door_servo", "water_pump", "main_light", "fan", "outlet", "auto_mode"]
     action: Literal["forward", "backward", "turn_left", "turn_right", "stop",
                     "open", "close", "set_angle", "turn_on", "turn_off"]
     parameters: dict

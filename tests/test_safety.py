@@ -110,6 +110,7 @@ def test_pump_turn_off_does_not_need_start_interlock():
 def test_safety_context_reports_missing_bounds_as_unconfigured(monkeypatch):
     monkeypatch.delenv("DOOR_SERVO_MIN_ANGLE", raising=False)
     monkeypatch.delenv("DOOR_SERVO_MAX_ANGLE", raising=False)
+    monkeypatch.delenv("WATER_PUMP_MAX_RUNTIME_SECONDS", raising=False)
     firmware = MockFirmware()
     safety = firmware.safety_snapshot()
     assert safety["door_servo_angle_limits"] is None

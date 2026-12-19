@@ -10,7 +10,7 @@
       "items": {
         "type": "object",
         "properties": {
-          "device": {"type": "string", "enum": ["drive", "door_servo", "water_pump"]},
+          "device": {"type": "string", "enum": ["drive", "door_servo", "water_pump", "main_light", "fan", "outlet", "auto_mode"]},
           "action": {"type": "string", "enum": ["forward", "backward", "turn_left", "turn_right", "stop", "open", "close", "set_angle", "turn_on", "turn_off"]},
           "parameters": {"type": "object"}
         },
@@ -55,7 +55,7 @@
           },
           {
             "properties": {
-              "device": {"const": "water_pump"},
+              "device": {"enum": ["water_pump", "main_light", "fan", "outlet", "auto_mode"]},
               "action": {"enum": ["turn_on", "turn_off"]},
               "parameters": {"type": "object", "maxProperties": 0}
             },

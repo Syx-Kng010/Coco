@@ -32,7 +32,7 @@ def select_modules(text: str) -> list[str]:
     modules = []
     if re.search(r"\b(di|tien|lui|quay|re|dung)\b", text):
         modules.append("robot")
-    if re.search(r"\b(den|quat|cua)\b", text):
+    if re.search(r"\b(den|quat|cua|bom|o cam|servo|tu dong|auto|thu cong|manual)\b", text):
         modules.append("smart_home")
     if vision_requested(text):
         modules.append("vision")
