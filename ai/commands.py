@@ -65,8 +65,12 @@ def parse_commands(text):
         move = re.fullmatch(r'(di toi|di thang|di len|di ve phia truoc|tien(?: len)?(?: phia)?(?: truoc)?|lui(?: lai)?(?: phia sau)?|di lui|quay(?: sang)? trai|re(?: sang)? trai|quay(?: sang)? phai|re(?: sang)? phai|dung(?: lai| yen| ngay)?)(?: (.+))?', part)
         door = re.fullmatch(r'(mo|dong) cua(?: chinh| ra vao)?', part)
         pump = re.fullmatch(r'(bat|tat) (?:may )?bom(?: nuoc)?', part)
+        light = re.fullmatch(r'(bat|tat) den(?: chinh| trong nha| (?:o )?phong (?:khach|ngu))?', part)
+        fan = re.fullmatch(r'(bat|tat) quat(?: mat| gio| trong nha| (?:o )?phong (?:khach|ngu))?', part)
+        outlet = re.fullmatch(r'(bat|tat) o cam(?: dien)?', part)
+        auto_toggle = re.fullmatch(r'(bat|tat) (?:che do )?(?:tu dong|auto)', part)
+        manual_switch = re.fullmatch(r'(?:chuyen sang |chuyen ve |ve |bat )?(?:che do )?(?:thu cong|manual)', part)
         servo = re.fullmatch(r'(?:dat|chinh) (?:goc )?(?:cua )?servo (?:goc )?(' + NUMBER + r')\s*(?:do|°)', part)
-        unsupported_home = re.fullmatch(r'(?:bat|tat) (?:den|quat)(?: (?:o )?phong (?:khach|ngu))?', part)
         if move:
             verb, amount = move.groups()
             action = ('stop' if verb.startswith('dung') else 'backward' if 'lui' in verb else
@@ -92,6 +96,16 @@ def parse_commands(text):
             commands.append({'device': 'door_servo', 'action': 'open' if door[1] == 'mo' else 'close', 'parameters': {}})
         elif pump:
             commands.append({'device': 'water_pump', 'action': 'turn_on' if pump[1] == 'bat' else 'turn_off', 'parameters': {}})
+        elif light:
+            commands.append({'device': 'main_light', 'action': 'turn_on' if light[1] == 'bat' else 'turn_off', 'parameters': {}})
+        elif fan:
+            commands.append({'device': 'fan', 'action': 'turn_on' if fan[1] == 'bat' else 'turn_off', 'parameters': {}})
+        elif outlet:
+            commands.append({'device': 'outlet', 'action': 'turn_on' if outlet[1] == 'bat' else 'turn_off', 'parameters': {}})
+        elif auto_toggle:
+            commands.append({'device': 'auto_mode', 'action': 'turn_on' if auto_toggle[1] == 'bat' else 'turn_off', 'parameters': {}})
+        elif manual_switch:
+            commands.append({'device': 'auto_mode', 'action': 'turn_off', 'parameters': {}})
         elif servo:
             limits = servo_angle_limits()
             if limits is None:
@@ -103,10 +117,6 @@ def parse_commands(text):
             if not limits[0] <= angle <= limits[1]:
                 return output('clarification', response='Góc nằm ngoài giới hạn servo đã cấu hình.')
             commands.append({'device': 'door_servo', 'action': 'set_angle', 'parameters': {'angle': angle}})
-        elif unsupported_home:
-            if len(parts) > 1:
-                return output('clarification', response='Yêu cầu có thiết bị không được hỗ trợ; Coco chưa thực hiện lệnh nào.')
-            return output('unsupported', response='Coco không có actuator đèn hoặc quạt trong phần cứng đã cấu hình.')
         else:
             return None
     domains = {'robot' if c['device'] == 'drive' else 'smart_home' for c in commands}

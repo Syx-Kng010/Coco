@@ -48,7 +48,7 @@ def make_nodes(client, settings, firmware, transcriber, speaker, camera, memory)
 
     def context_node(state):
         backend = getattr(client, "backend", None)
-        context = {"mode": "simulation", "state": firmware.snapshot(),
+        context = {"mode": settings.execution_mode, "state": firmware.snapshot(),
                    "local_time": datetime.now(ZoneInfo("Asia/Ho_Chi_Minh")).isoformat(),
                    "weather": "unavailable_offline", 'remembered':memory.observe(state['transcript']),
                    'conversation':memory.snapshot()}
@@ -183,8 +183,12 @@ def make_nodes(client, settings, firmware, transcriber, speaker, camera, memory)
                 results = state.get("execution_results", [])
                 success = len(results) == len(output["commands"]) and all(
                     r["status"] == "success" for r in results)
-                output["response"] = ("Đã thực hiện yêu cầu trong mô phỏng." if success else
-                                      "Mô phỏng chưa hoàn tất yêu cầu; một số lệnh có thể đã thực hiện.")
+                if settings.execution_mode == "mqtt":
+                    output["response"] = ("Đã thực hiện lệnh trên nhà thông minh." if success else
+                                          "Chưa gửi được lệnh tới nhà thông minh; hãy kiểm tra kết nối MQTT.")
+                else:
+                    output["response"] = ("Đã thực hiện yêu cầu trong mô phỏng." if success else
+                                          "Mô phỏng chưa hoàn tất yêu cầu; một số lệnh có thể đã thực hiện.")
         if vision_requested(state.get("transcript", "")) and not state.get("camera_control"):
             camera.stop()
         backend = state.get('inference_backend', getattr(client, 'backend', 'local'))

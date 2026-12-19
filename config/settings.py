@@ -47,10 +47,21 @@ class Settings:
     cloud_yolo_key: str = field(default="", repr=False)
     cloud_tts_key: str = field(default="", repr=False)
     cloud_tts_voice: str = "vi-VN-Chirp3-HD-Puck"
+    mqtt_host: str = ""
+    mqtt_port: int = 8883
+    mqtt_user: str = ""
+    mqtt_pass: str = field(default="", repr=False)
+    mqtt_tls: bool = True
+    mqtt_topic_cmd: str = "smarthome/cmd"
+    mqtt_topic_telemetry: str = "smarthome/telemetry"
+    mqtt_topic_status: str = "smarthome/status"
+    pump_full_cm: float = 6.0
 
     def __post_init__(self):
-        if self.execution_mode != "simulation":
-            raise ValueError("Only simulation is implemented; physical dispatch is disabled")
+        if self.execution_mode not in ("simulation", "mqtt"):
+            raise ValueError("EXECUTION_MODE must be 'simulation' or 'mqtt'")
+        if self.execution_mode == "mqtt" and not self.mqtt_host:
+            raise ValueError("MQTT_HOST is required when EXECUTION_MODE=mqtt")
         if self.retries not in (0, 1):
             raise ValueError("LLM_RETRIES must be 0 or 1")
         if self.prompt_variant not in ("plain", "xml", "xml_examples", "vietnamese", "compact"):
@@ -118,6 +129,15 @@ class Settings:
             cloud_yolo_key=os.getenv("COCO_CLOUD_YOLO_KEY", "").strip(),
             cloud_tts_key=os.getenv("COCO_CLOUD_TTS_KEY", "").strip(),
             cloud_tts_voice=os.getenv("COCO_CLOUD_TTS_VOICE", cls.cloud_tts_voice).strip(),
+            mqtt_host=os.getenv("MQTT_HOST", "").strip(),
+            mqtt_port=int(os.getenv("MQTT_PORT", "8883")),
+            mqtt_user=os.getenv("MQTT_USER", "").strip(),
+            mqtt_pass=os.getenv("MQTT_PASS", "").strip(),
+            mqtt_tls=os.getenv("MQTT_TLS", "1") != "0",
+            mqtt_topic_cmd=os.getenv("MQTT_TOPIC_CMD", cls.mqtt_topic_cmd).strip(),
+            mqtt_topic_telemetry=os.getenv("MQTT_TOPIC_TELEMETRY", cls.mqtt_topic_telemetry).strip(),
+            mqtt_topic_status=os.getenv("MQTT_TOPIC_STATUS", cls.mqtt_topic_status).strip(),
+            pump_full_cm=float(os.getenv("PUMP_FULL_CM", "6")),
         )
 
     @property

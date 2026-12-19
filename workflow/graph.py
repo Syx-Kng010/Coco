@@ -6,13 +6,13 @@ from ai.prompt_builder import vision_requested
 from ai.tts_engine import synthesize
 from ai.whisper_engine import transcribe
 from config.settings import Settings
-from simulation.mock_firmware import MockFirmware
+from communication.mqtt_firmware import create_firmware
 from workflow.nodes import make_nodes
 from workflow.state import CocoState
 
 
 def build_graph(client, settings: Settings, firmware=None, *, transcriber=transcribe, speaker=synthesize, camera=None, memory=None):
-    firmware = firmware if firmware is not None else MockFirmware()
+    firmware = firmware if firmware is not None else create_firmware(settings)
     camera = camera if camera is not None else CameraSession()
     memory = memory if memory is not None else ConversationMemory()
     graph = StateGraph(CocoState)

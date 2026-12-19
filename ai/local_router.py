@@ -30,29 +30,59 @@ def resolve_local(text, context):
     if re.search(r'\b(may gio|bay gio la|gio roi)\b', text):
         now = datetime.fromisoformat(context['local_time'])
         return output('conversation', response=f'Bây giờ là {now.hour} giờ {now.minute:02d} phút.')
-    if re.search(r'\b(thoi tiet|nhiet do|do am|pin)\b', text):
-        return output('conversation', response='Coco chưa có dữ liệu cảm biến này trong mô phỏng.')
-    if re.search(r'\b(den|nhiet do|do am|muc nuoc|bon nuoc|cua|luu luong)\b', text) and re.search(r'\b(dang|kiem tra|do sang|bao nhieu|trang thai)\b', text):
-        sensor_name = next((name for words, name in (
-            (('do sang', 'den'), 'light_sensor'),
-            (('nhiet do', 'do am'), 'environment_sensor'),
-            (('muc nuoc', 'bon nuoc'), 'tank_distance_sensor'),
-            (('cua',), 'door_distance_sensor'),
-            (('luu luong',), 'flow_sensor'),
-        ) if any(word in text for word in words)), None)
-        if sensor_name:
-            reading = context['state'].get('sensors', {}).get(sensor_name, {'value': None, 'status': 'unavailable'})
+    if re.search(r'\b(thoi tiet|pin)\b', text):
+        return output('conversation', response='Coco chưa có dữ liệu này.')
+    if re.search(r'\b(nhiet do|do am|muc nuoc|bon nuoc|be nuoc|luu luong|do sang|anh sang|cua|den|quat|o cam|may bom|bom|tu dong)\b', text) and re.search(r'\b(dang|kiem tra|do sang|bao nhieu|trang thai|the nao|khong)\b', text):
+        sensors = context['state'].get('sensors', {})
+        extra = context['state'].get('environment_extra', {})
+        if any(w in text for w in ('nhiet do', 'do am')):
+            reading = sensors.get('environment_sensor', {'value': None, 'status': 'unavailable'})
             if reading.get('status') != 'ok' or reading.get('value') is None:
-                return output('conversation', response='Coco chưa có dữ liệu cảm biến tin cậy.')
-            return output('conversation', response=f"Giá trị {sensor_name} hiện có là {reading['value']}.")
-        if 'quat' in text:
-            return output('unsupported', response='Coco không có actuator quạt trong phần cứng đã cấu hình.')
-        actuator = 'door_servo' if 'cua' in text else 'water_pump'
-        data = context['state']['smart_home'].get(actuator)
-        if not data:
-            return output('conversation', response='Chưa có trạng thái actuator trong mô phỏng.')
-        state = data['state']
-        return output('conversation', response=f"Actuator đang {state}.")
+                return output('conversation', response='Coco chưa có dữ liệu nhiệt độ tin cậy.')
+            hum = extra.get('humidity')
+            hum_txt = f", độ ẩm {int(round(hum))}%" if isinstance(hum, (int, float)) else ""
+            return output('conversation', response=f"Nhiệt độ trong nhà hiện là {reading['value']}°C{hum_txt}.")
+        if any(w in text for w in ('muc nuoc', 'bon nuoc', 'be nuoc')):
+            reading = sensors.get('tank_distance_sensor', {'value': None, 'status': 'unavailable'})
+            if reading.get('status') != 'ok' or reading.get('value') is None:
+                return output('conversation', response='Coco chưa có dữ liệu cảm biến mực nước tin cậy.')
+            cm = reading['value']
+            pct = max(0, min(100, round((1 - cm / 25.0) * 100)))
+            return output('conversation', response=f"Mực nước bể hiện khoảng {pct}% (cách mặt nước {cm} cm).")
+        if 'luu luong' in text:
+            reading = sensors.get('flow_sensor', {'value': None, 'status': 'unavailable'})
+            if reading.get('status') != 'ok' or reading.get('value') is None:
+                return output('conversation', response='Coco chưa có dữ liệu cảm biến lưu lượng tin cậy.')
+            return output('conversation', response=f"Lưu lượng nước hiện là {reading['value']} lít/phút.")
+        if any(w in text for w in ('do sang', 'anh sang')):
+            reading = sensors.get('light_sensor', {'value': None, 'status': 'unavailable'})
+            if reading.get('status') != 'ok' or reading.get('value') is None:
+                return output('conversation', response='Coco chưa có dữ liệu cảm biến ánh sáng tin cậy.')
+            label = 'đang sáng' if reading['value'] == 0 else 'đang tối'
+            return output('conversation', response=f"Môi trường hiện {label}.")
+        actuator_map = (
+            (('cua',), 'door_servo', 'Cửa'),
+            (('den',), 'main_light', 'Đèn chính'),
+            (('quat',), 'fan', 'Quạt mát'),
+            (('o cam',), 'outlet', 'Ổ cắm'),
+            (('bom',), 'water_pump', 'Máy bơm'),
+            (('tu dong',), 'auto_mode', 'Chế độ tự động'),
+        )
+        for words, key, label in actuator_map:
+            if any(w in text for w in words):
+                data = context['state']['smart_home'].get(key)
+                if not data:
+                    return output('conversation', response=f'Chưa có trạng thái {label}.')
+                st = data['state']
+                vi = {'on': 'bật', 'off': 'tắt', 'open': 'mở', 'closed': 'đóng', 'positioned': f"mở {data.get('angle', 0)} độ"}.get(st, st)
+                return output('conversation', response=f"{label} hiện đang {vi}.")
+    if re.search(r'\b(nhiet do|do am)\b', text):
+        reading = context['state'].get('sensors', {}).get('environment_sensor', {'value': None, 'status': 'unavailable'})
+        if reading.get('status') == 'ok' and reading.get('value') is not None:
+            hum = context['state'].get('environment_extra', {}).get('humidity')
+            hum_txt = f", độ ẩm {int(round(hum))}%" if isinstance(hum, (int, float)) else ""
+            return output('conversation', response=f"Nhiệt độ trong nhà hiện là {reading['value']}°C{hum_txt}.")
+        return output('conversation', response='Coco chưa có dữ liệu cảm biến nhiệt độ tin cậy.')
     if text in ('xin chao', 'chao', 'chao ban', 'ban la ai'):
         return output('conversation', response='Chào bạn, mình là Coco, robot quản gia trong mô phỏng.')
     return parse_commands(text)

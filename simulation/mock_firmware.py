@@ -26,6 +26,10 @@ class MockFirmware:
             "smart_home": {
                 "door_servo": {"state": "closed", "angle": None},
                 "water_pump": {"state": "off"},
+                "main_light": {"state": "off"},
+                "fan": {"state": "off"},
+                "outlet": {"state": "off"},
+                "auto_mode": {"state": "off"},
             },
             "sensors": {name: {"value": None, "status": "unavailable"} for name in SENSOR_NAMES},
         }
@@ -48,7 +52,7 @@ class MockFirmware:
     def supports(self, command: Command) -> bool:
         if command.device == "drive":
             return True
-        if command.device in {"door_servo", "water_pump"}:
+        if command.device in {"door_servo", "water_pump", "main_light", "fan", "outlet", "auto_mode"}:
             if command.device == "water_pump" and command.action == "turn_on":
                 return self.water_level_safe is True and self.pump_runtime_limit_seconds is not None
             return True
@@ -92,4 +96,6 @@ class MockFirmware:
             else:
                 pump["state"] = "off"
                 self._pump_started_at = None
+        elif command.device in {"main_light", "fan", "outlet", "auto_mode"}:
+            self.state["smart_home"][command.device]["state"] = "on" if command.action == "turn_on" else "off"
         return result
