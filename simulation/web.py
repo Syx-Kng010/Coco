@@ -39,7 +39,10 @@ class Simulator:
         self.router = CocoRouter(settings, local_client=self.client)
         self.detector = detector
         self.detector_lock = Lock()
-        self.firmware = create_firmware(settings)
+        self.jobs = {}
+        self.jobs_lock = Lock()
+        self.subscribers = set()
+        self.firmware = create_firmware(settings, on_state=lambda state: self.publish({"type": "state", "state": state}))
         self.lock = Lock()
         self.speaker = speaker
         self.audio = ROOT / "output/ui"
@@ -54,9 +57,6 @@ class Simulator:
         self.observations = {}
         self.observation_lock = Lock()
         self.voice_gate = VoiceGate(seconds=CAMERA_SECONDS)
-        self.jobs = {}
-        self.jobs_lock = Lock()
-        self.subscribers = set()
         self.listen_lock = Lock()
         self.switch_notice = ''
         self.switch_audio = None

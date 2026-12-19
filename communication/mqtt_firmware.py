@@ -38,10 +38,11 @@ def command_to_mqtt_payload(command: Command) -> str:
 class MqttSmartHomeFirmware:
     """Drop-in replacement for MockFirmware that dispatches smart-home commands over EMQX TLS."""
 
-    def __init__(self, settings, *, connect=True):
+    def __init__(self, settings, *, connect=True, on_state=None):
         self.settings = settings
         self.history = []
         self._lock = Lock()
+        self._on_state = on_state
         self._connected = Event()
         self._pump_timer = None
         self._pump_started_at = None
@@ -166,6 +167,12 @@ class MqttSmartHomeFirmware:
             auto_val = d.get("auto")
             if isinstance(auto_val, int) and not isinstance(auto_val, bool):
                 self.state["smart_home"]["auto_mode"]["state"] = "on" if auto_val else "off"
+            snap = deepcopy(self.state) if self._on_state else None
+        if snap is not None:
+            try:
+                self._on_state(snap)
+            except Exception:
+                pass
 
     def wait_connected(self, timeout: float = 5.0) -> bool:
         return self._connected.wait(timeout)
@@ -273,7 +280,7 @@ class MqttSmartHomeFirmware:
             self._client = None
 
 
-def create_firmware(settings):
+def create_firmware(settings, *, on_state=None):
     if getattr(settings, "execution_mode", "simulation") == "mqtt":
-        return MqttSmartHomeFirmware(settings)
+        return MqttSmartHomeFirmware(settings, on_state=on_state)
     return MockFirmware()

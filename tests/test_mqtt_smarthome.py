@@ -47,10 +47,12 @@ def test_vietnamese_smart_home_commands_map_to_stm32_mqtt(phrase, device, action
 
 
 def test_mqtt_firmware_ingests_stm32_telemetry_and_enforces_pump_safety():
-    fw = MqttSmartHomeFirmware(mqtt_settings(), connect=False)
+    pushed = []
+    fw = MqttSmartHomeFirmware(mqtt_settings(), connect=False, on_state=pushed.append)
     try:
         # Dry desk (dist_tank=-3 out of range): pump allowed for demo
         fw.ingest_telemetry({"t": 30.3, "h": 61, "light": 1, "dist_door": 42, "dist_tank": -3, "flow": 0.0, "r": [0, 1, 0, 0], "servo": 0, "auto": 0})
+        assert len(pushed) == 1 and pushed[0]["sensors"]["environment_sensor"]["value"] == 30.3
         snap = fw.snapshot()
         assert snap["sensors"]["environment_sensor"] == {"value": 30.3, "status": "ok"}
         assert snap["environment_extra"]["humidity"] == 61.0

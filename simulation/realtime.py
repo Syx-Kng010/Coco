@@ -53,7 +53,7 @@ class RealtimeServer:
                     if task is update:
                         if value.get("type") == "job" and value.get("job", {}).get("id") == watch_job:
                             await socket.send(json.dumps(value, ensure_ascii=False))
-                        elif value.get("type") == "camera":
+                        elif value.get("type") in ("camera", "state"):
                             await socket.send(json.dumps(value, ensure_ascii=False))
                         continue
                     if isinstance(value, bytes):
