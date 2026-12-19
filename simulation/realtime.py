@@ -20,7 +20,11 @@ class RealtimeServer:
 
     async def _handler(self, socket):
         origin = socket.request.headers.get("Origin")
-        if origin not in {f"http://localhost:{self.http_port}", f"http://127.0.0.1:{self.http_port}"}:
+        host = (socket.request.headers.get("Host") or "").split(":")[0]
+        allowed_origins = {f"http://localhost:{self.http_port}", f"http://127.0.0.1:{self.http_port}"}
+        if host:
+            allowed_origins.add(f"http://{host}:{self.http_port}")
+        if origin not in allowed_origins:
             await socket.close(1008, "Origin rejected")
             return
         queue = asyncio.Queue(maxsize=32)

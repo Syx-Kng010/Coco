@@ -10,6 +10,16 @@ from ai.llama_client import InferenceError, LLMResult
 from config.settings import Settings
 
 
+CLOUD_SMART_HOME_KEYS = ("door_servo", "water_pump")
+CLOUD_SENSOR_KEYS = (
+    "light_sensor", "environment_sensor", "tank_distance_sensor",
+    "door_distance_sensor", "flow_sensor",
+)
+CLOUD_SAFETY_KEYS = (
+    "water_level_safe", "water_pump_max_runtime_seconds", "door_servo_angle_limits",
+)
+
+
 class CloudBackendClient:
     def __init__(self, settings: Settings, *, http_client=None):
         self.settings = settings
@@ -80,16 +90,20 @@ class CloudBackendClient:
             result["persona"] = context["persona"]
         if isinstance(state, dict):
             safe_state = {}
-            for group in ("robot", "smart_home"):
-                value = state.get(group)
-                if isinstance(value, dict):
-                    safe_state[group] = value
-            if "sensors" in state and isinstance(state["sensors"], dict):
-                result["sensors"] = state["sensors"]
+            if isinstance(state.get("robot"), dict):
+                safe_state["robot"] = {k: v for k, v in state["robot"].items() if k == "drive"}
+            if isinstance(state.get("smart_home"), dict):
+                safe_state["smart_home"] = {
+                    k: v for k, v in state["smart_home"].items() if k in CLOUD_SMART_HOME_KEYS
+                }
+            if isinstance(state.get("sensors"), dict):
+                result["sensors"] = {
+                    k: v for k, v in state["sensors"].items() if k in CLOUD_SENSOR_KEYS
+                }
             result["state"] = safe_state
         safety = context.get("safety") if isinstance(context, dict) else None
         if isinstance(safety, dict):
-            safe_safety = dict(safety)
+            safe_safety = {k: v for k, v in safety.items() if k in CLOUD_SAFETY_KEYS}
             bounds = safe_safety.get("door_servo_angle_limits")
             if isinstance(bounds, (tuple, list)) and len(bounds) == 2:
                 safe_safety["door_servo_angle_limits"] = {"min": bounds[0], "max": bounds[1]}

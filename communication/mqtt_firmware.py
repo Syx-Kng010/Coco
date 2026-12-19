@@ -61,7 +61,10 @@ class MqttSmartHomeFirmware:
                 "outlet": {"state": "off"},
                 "auto_mode": {"state": "off"},
             },
-            "sensors": {name: {"value": None, "status": "unavailable"} for name in SENSOR_NAMES},
+            "sensors": {
+                **{name: {"value": None, "status": "unavailable"} for name in SENSOR_NAMES},
+                "humidity_sensor": {"value": None, "status": "unavailable"},
+            },
             "environment_extra": {"humidity": None},
         }
         self._client = None
@@ -118,8 +121,10 @@ class MqttSmartHomeFirmware:
                 else {"value": None, "status": "unavailable"}
             )
             h = d.get("h")
-            self.state["environment_extra"]["humidity"] = (
-                float(h) if isinstance(h, (int, float)) and not isinstance(h, bool) else None
+            h_ok = isinstance(h, (int, float)) and not isinstance(h, bool)
+            self.state["environment_extra"]["humidity"] = float(h) if h_ok else None
+            sensors["humidity_sensor"] = (
+                {"value": float(h), "status": "ok"} if h_ok else {"value": None, "status": "unavailable"}
             )
 
             light = d.get("light")

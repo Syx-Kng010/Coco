@@ -7,7 +7,7 @@ from time import perf_counter
 from zoneinfo import ZoneInfo
 
 from ai.camera import CAMERA_SECONDS, camera_command
-from ai.commands import audit
+from ai.commands import audit, parse_commands
 from ai.local_router import resolve_local
 from ai.prompt_builder import normalize, runtime_messages, vision_requested
 from ai.vision import load_detections
@@ -94,9 +94,13 @@ def make_nodes(client, settings, firmware, transcriber, speaker, camera, memory)
         if state.get("camera_control"):
             return {"raw_content": json.dumps(state["validated_output"], ensure_ascii=False), "route_source": "camera"}
         # Cloud selection must invoke the configured Cloud LLM. Keep the fast
-        # deterministic path for Local AI, but do not let it impersonate Cloud.
+        # deterministic path for Local AI, plus extended MQTT relays not yet in the Cloud Worker schema.
         backend = getattr(client, "backend", "local")
         proposal = resolve_local(state["transcript"], state["context"]) if settings.fast_router and backend != "cloud" else None
+        if proposal is None and settings.execution_mode == "mqtt" and backend == "cloud":
+            cand = parse_commands(state["transcript"])
+            if cand and cand.get("commands") and all(c["device"] in {"main_light", "fan", "outlet", "auto_mode"} for c in cand["commands"]):
+                proposal = cand
         if proposal:
             return {"raw_content": json.dumps(proposal, ensure_ascii=False), "route_source": "rules"}
         return {"route_source": "llm", "inference_backend": backend,
